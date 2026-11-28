@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NucMed Notes">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Nuclear Pharmacy — Final Exam Study Guide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.7; background: #f0f2f5; color: #1f2328; }
+    header { background: #1a56a6; color: white; padding: 10px 32px; padding-top: max(10px, env(safe-area-inset-top)); position: -webkit-sticky; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 14px; min-height: 52px; }
+    header h1 { font-size: 1.35rem; font-weight: 700; flex: 1; }
+    .home-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; color: #fff; font-size: 0.82rem; font-weight: 600; text-decoration: none; padding: 5px 12px; white-space: nowrap; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+    .home-btn:hover { background: rgba(255,255,255,0.25); }
+    .header-right { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
+    .header-bot-row { display: flex; align-items: center; gap: 6px; }
+    .search-input-wrap { position: relative; }
+    .search-input-wrap input { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.35); border-radius: 6px; color: #fff; font-size: 0.88rem; padding: 6px 30px 6px 10px; width: 190px; outline: none; -webkit-appearance: none; appearance: none; }
+    .search-input-wrap input::placeholder { color: rgba(255,255,255,0.55); }
+    .search-input-wrap input:focus { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.6); }
+    .search-input-wrap .clear-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: rgba(255,255,255,0.65); font-size: 1rem; cursor: pointer; line-height: 1; display: none; padding: 2px; }
+    .nav-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 5px 11px; line-height: 1; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: opacity 0.15s; }
+    .nav-btn:active { background: rgba(255,255,255,0.35); }
+    .nav-btn.inactive { opacity: 0.35; pointer-events: none; }
+    .search-count { font-size: 0.78rem; color: rgba(255,255,255,0.8); white-space: nowrap; min-width: 44px; text-align: center; }
+    mark.hl { background: #fef08a; color: #1f2328; border-radius: 2px; padding: 0 1px; }
+    mark.hl.current { background: #f97316; color: #fff; }
+    .no-results { display: none; background: #fff7ed; border-left: 4px solid #ea580c; border-radius: 0 6px 6px 0; padding: 10px 14px; margin: 0 40px 20px; font-size: 0.9rem; color: #7c2d12; }
+    .quiz-btn { background: #1a56a6; border: 1px solid #1a56a6; border-radius: 7px; color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 7px 12px; white-space: nowrap; -webkit-tap-highlight-color: transparent; letter-spacing: 0.02em; }
+    .quiz-btn:active { background: #1648a0; }
+    .quiz-avg { font-size: 0.75rem; color: #57606a; white-space: nowrap; background: #f0f2f5; border: 1px solid #c8cdd4; border-radius: 6px; padding: 5px 10px; text-align: center; display: block; }
+    .highlight-toggle { background: #f7f8fa; border: 1px solid #c8cdd4; border-radius: 7px; color: #374151; font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 7px 12px; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .highlight-toggle.active { background: #fefce8; border-color: #ca8a04; color: #78350f; }
+    .section.study-warn { border-color: #ca8a04; border-left-width: 4px; }
+    .section.study-warn .section-header { background: #a16207; }
+    .section.study-crit { border-color: #dc2626; border-left-width: 4px; }
+    .section.study-crit .section-header { background: #b91c1c; }
+    .section.study-warn > .section-body { background: #fefce8; }
+    .section.study-crit > .section-body { background: #fef2f2; }
+    nav#toc a.study-warn { border-left-color: #ca8a04; background: #fefce8; color: #78350f; }
+    nav#toc a.study-warn .toc-num::after { content: ' \25CF'; color: #ca8a04; font-size: 0.6rem; vertical-align: middle; }
+    nav#toc a.study-crit { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    nav#toc a.study-crit .toc-num::after { content: ' \25CF'; color: #dc2626; font-size: 0.6rem; vertical-align: middle; }
+    nav#toc a.study-warn:hover, nav#toc a.study-warn.active { background: #fef9c3; }
+    nav#toc a.study-crit:hover, nav#toc a.study-crit.active { background: #fee2e2; }
+    .quiz-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 16px 40px; }
+    .quiz-overlay.open { display: flex; }
+    .quiz-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 680px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.25); }
+    .quiz-modal-header { background: #1a56a6; color: #fff; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .quiz-modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .quiz-close { background: none; border: none; color: rgba(255,255,255,0.8); font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 0 4px; }
+    .quiz-body { padding: 24px; }
+    .quiz-intro { text-align: center; padding: 12px 0 24px; }
+    .quiz-intro p { color: #57606a; margin-bottom: 20px; font-size: 0.95rem; }
+    .quiz-start-btn, .quiz-submit-btn, .quiz-retry-btn { display: inline-block; background: #1a56a6; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; padding: 12px 32px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .quiz-start-btn:active, .quiz-submit-btn:active, .quiz-retry-btn:active { background: #1648a0; }
+    .quiz-progress { font-size: 0.82rem; color: #57606a; margin-bottom: 20px; }
+    .quiz-progress-bar { height: 6px; background: #e5e7eb; border-radius: 3px; margin-bottom: 18px; }
+    .quiz-progress-bar-fill { height: 6px; background: #1a56a6; border-radius: 3px; transition: width 0.3s; }
+    .quiz-q { margin-bottom: 28px; }
+    .quiz-q-text { font-weight: 600; font-size: 0.98rem; color: #1f2328; margin-bottom: 14px; line-height: 1.55; }
+    .quiz-choices { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-choice { display: flex; align-items: flex-start; gap: 12px; background: #f7f8fa; border: 2px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; cursor: pointer; font-size: 0.92rem; color: #1f2328; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+    .quiz-choice input[type=radio] { margin-top: 3px; flex-shrink: 0; width: 18px; height: 18px; accent-color: #1a56a6; cursor: pointer; }
+    .quiz-choice:has(input:checked) { border-color: #1a56a6; background: #eff6ff; }
+    .quiz-choice.correct { border-color: #16a34a; background: #f0fdf4; }
+    .quiz-choice.incorrect { border-color: #dc2626; background: #fef2f2; }
+    .quiz-choice.reveal-correct { border-color: #16a34a; background: #f0fdf4; }
+    .quiz-choice.locked { pointer-events: none; }
+    .quiz-feedback { font-size: 0.85rem; margin-top: 8px; padding: 8px 12px; border-radius: 6px; }
+    .quiz-feedback.ok { background: #f0fdf4; color: #15803d; border-left: 3px solid #16a34a; }
+    .quiz-feedback.bad { background: #fef2f2; color: #b91c1c; border-left: 3px solid #dc2626; }
+    .quiz-actions { margin-top: 24px; display: flex; justify-content: center; }
+    .quiz-result { text-align: center; padding: 16px 0; }
+    .quiz-score-ring { font-size: 3rem; font-weight: 800; color: #1a56a6; margin-bottom: 8px; }
+    .quiz-result p { color: #57606a; margin-bottom: 20px; font-size: 0.95rem; }
+    @media (max-width: 600px) {
+      header { padding: 10px 14px; gap: 10px; min-height: 0; flex-wrap: wrap; }
+      header h1 { font-size: 1.05rem; flex: 1 1 100%; }
+      .header-right { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .header-bot-row { width: 100%; justify-content: space-between; }
+      .search-input-wrap input { width: 130px; }
+    }
+    .layout { display: flex; max-width: 1200px; margin: 0 auto; height: calc(100vh - 52px - env(safe-area-inset-top, 0px)); height: calc(100dvh - 52px - env(safe-area-inset-top, 0px)); overflow: hidden; }
+    .sidebar { width: 210px; flex-shrink: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-right: 1px solid #dde1e7; }
+    .toc-heading { background: #fff; padding: 16px 16px 10px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0; }
+    .toc-heading h2 { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; margin: 0; }
+    nav#toc { flex: 1 1 0; min-height: 0; background: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding: 4px 0 40px; }
+    nav#toc a { display: flex; align-items: baseline; gap: 0; padding: 7px 14px 7px 16px; font-size: 0.82rem; color: #374151; text-decoration: none; border-left: 3px solid transparent; -webkit-tap-highlight-color: rgba(26,86,166,0.15); }
+    nav#toc a:hover, nav#toc a.active { background: #eff6ff; border-left-color: #1a56a6; color: #1a56a6; }
+    nav#toc .toc-num { display: inline-block; min-width: 22px; color: #9ca3af; font-size: 0.75rem; flex-shrink: 0; }
+    nav#toc .toc-label { flex: 1; }
+    nav#toc .toc-group { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9ca3af; padding: 10px 16px 4px; }
+    .tools-panel { background: #e6e9ed; border-bottom: 1px solid #d0d4da; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .tools-panel-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; padding-bottom: 8px; border-bottom: 1px solid #c8cdd4; margin-bottom: 2px; }
+    .tools-panel .quiz-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .tools-panel .highlight-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    @media (max-width: 600px) { .sidebar { display: none; } }
+    @media (min-width: 601px) and (max-width: 900px) { .sidebar { width: 170px; } }
+    main { flex: 1; padding: 32px 40px; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; height: 100%; }
+    @media (max-width: 600px) { main { padding: 20px 16px; } }
+    .section { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 28px; overflow: hidden; }
+    .section-header { background: #1a56a6; color: white; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+    .section-num { background: rgba(255,255,255,0.25); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+    .section-header h2 { font-size: 1.05rem; font-weight: 600; flex: 1; }
+    .section-body { padding: 20px 24px; }
+    .section-body ul, .section-body ol { padding-left: 22px; margin: 8px 0; }
+    .section-body ul ul, .section-body ul ol, .section-body ol ul { margin: 2px 0; }
+    .section-body li { margin-bottom: 3px; }
+    .section-body p { margin-bottom: 8px; }
+    .section-body p:last-child { margin-bottom: 0; }
+    .section-body h3 { font-size: 0.95rem; font-weight: 700; color: #1f2328; margin: 16px 0 6px; }
+    .section-body strong { font-weight: 700; }
+    .section-body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; }
+    .section-body th { background: #1a56a6; color: white; padding: 8px 12px; text-align: left; }
+    .section-body td { padding: 7px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .section-body tr:nth-child(even) td { background: #f9fafb; }
+    .callout { background: #eff6ff; border-left: 4px solid #1a56a6; border-radius: 0 6px 6px 0; padding: 10px 14px; margin: 10px 0; font-size: 0.9rem; color: #1e3a5f; }
+    .callout.warn { background: #fefce8; border-left-color: #ca8a04; color: #78350f; }
+    .callout.tip { background: #f0fdf4; border-left-color: #16a34a; color: #14532d; }
+    .callout.exam { background: #fdf4ff; border-left-color: #9333ea; color: #581c87; }
+    .formula-box { background: #fefce8; border: 1px solid #fef08a; border-radius: 6px; padding: 10px 16px; margin: 10px 0; font-family: 'Courier New', monospace; font-size: 0.9rem; color: #713f12; }
+    .exam-flag { display: inline-block; background: #9333ea; color: #fff; font-size: 0.65rem; font-weight: 700; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em; }
+    .section-badge { display: inline-block; font-size: 0.7rem; font-weight: 700; border-radius: 4px; padding: 2px 8px; margin-right: 6px; vertical-align: middle; }
+    .badge-i { background: #dbeafe; color: #1e40af; }
+    .badge-ii { background: #dcfce7; color: #166534; }
+    .badge-iii { background: #fef9c3; color: #854d0e; }
+    .badge-iv { background: #fce7f3; color: #9d174d; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 4px; }
+    .glossary-card { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px 14px; }
+    .glossary-card dt { font-weight: 700; font-size: 0.9rem; color: #1a56a6; margin-bottom: 4px; }
+    .glossary-card dd { font-size: 0.88rem; color: #374151; line-height: 1.55; margin: 0; }
+    html { height: 100%; overflow: hidden; }
+    body { height: 100%; overflow: hidden; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="home-btn" href="index.html" title="Back to main menu">
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2L2 9h3v9h4v-5h2v5h4V9h3L10 2z"/></svg>
+    Menu
+  </a>
+  <h1>Nuclear Pharmacy — Final Exam Study Guide</h1>
+  <div class="header-right">
+    <div class="header-bot-row">
+      <div class="search-input-wrap">
+        <input type="search" id="searchInput" placeholder="Search terms&hellip;" autocomplete="off" spellcheck="false">
+        <button class="clear-btn" id="clearBtn" title="Clear search">&#x2715;</button>
+      </div>
+      <button class="nav-btn inactive" id="prevBtn" title="Previous match">&#8592; Prev</button>
+      <span class="search-count" id="searchCount">&#x2014; / &#x2014;</span>
+      <button class="nav-btn inactive" id="nextBtn" title="Next match">Next &#8594;</button>
+    </div>
+  </div>
+</header>
+
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-modal">
+    <div class="quiz-modal-header">
+      <h2>Nuclear Pharmacy Final Quiz</h2>
+      <button class="quiz-close" id="quizClose">&#215;</button>
+    </div>
+    <div class="quiz-body" id="quizBody">
+      <div class="quiz-intro">
+        <p>10 random questions drawn from all four Pharmacy sections.<br>Select your answer, then tap <strong>Submit Quiz</strong>.</p>
+        <button class="quiz-start-btn" id="quizStartBtn">Start Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="tools-panel">
+      <div class="tools-panel-title">Study Tools</div>
+      <button class="quiz-btn" id="quizBtn">&#9998; Quiz</button>
+      <span class="quiz-avg" id="quizAvg">Avg: &mdash;</span>
+      <button class="highlight-toggle" id="highlightToggle">&#128269; Study Highlights</button>
+    </div>
+    <div class="toc-heading"><h2>Contents</h2></div>
+    <nav id="toc">
+      <div class="toc-group">Section I &amp; II</div>
+      <a href="javascript:void(0)" data-target="s1"><span class="toc-num">1</span><span class="toc-label">Atomic Theory &amp; Structure</span></a>
+      <a href="javascript:void(0)" data-target="s2"><span class="toc-num">2</span><span class="toc-label">Nuclide Classifications</span></a>
+      <a href="javascript:void(0)" data-target="s3"><span class="toc-num">3</span><span class="toc-label">Radioactive Decay Modes</span></a>
+      <a href="javascript:void(0)" data-target="s4"><span class="toc-num">4</span><span class="toc-label">Half-Life</span></a>
+      <a href="javascript:void(0)" data-target="s5"><span class="toc-num">5</span><span class="toc-label">Specific Activity &amp; Carrier-Free</span></a>
+      <a href="javascript:void(0)" data-target="s6"><span class="toc-num">6</span><span class="toc-label">Radionuclide Production</span></a>
+      <div class="toc-group">Section III</div>
+      <a href="javascript:void(0)" data-target="s7"><span class="toc-num">7</span><span class="toc-label">Generators</span></a>
+      <a href="javascript:void(0)" data-target="s8"><span class="toc-num">8</span><span class="toc-label">Generator Equilibrium</span></a>
+      <a href="javascript:void(0)" data-target="s9"><span class="toc-num">9</span><span class="toc-label">Technetium-99m</span></a>
+      <div class="toc-group">Section IV</div>
+      <a href="javascript:void(0)" data-target="s10"><span class="toc-num">10</span><span class="toc-label">Physiochemical QC</span></a>
+      <a href="javascript:void(0)" data-target="s11"><span class="toc-num">11</span><span class="toc-label">Biologic QC &amp; Sterility</span></a>
+      <a href="javascript:void(0)" data-target="s12"><span class="toc-num">12</span><span class="toc-label">RP Kits</span></a>
+      <div class="toc-group">Reference</div>
+      <a href="javascript:void(0)" data-target="s13"><span class="toc-num">13</span><span class="toc-label">Syllabus Chapter List</span></a>
+      <a href="javascript:void(0)" data-target="s14"><span class="toc-num">14</span><span class="toc-label">Glossary</span></a>
+      <div style="height:120px;flex-shrink:0;"></div>
+    </nav>
+  </div>
+  <main id="mainContent">
+  <div class="no-results" id="noResults">No matches found for your search.</div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 1: Atomic Theory & Structure           -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s1">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h2>Atomic Theory &amp; Structure</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-i">Section I</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> A# vs Z#, what makes an atom stable, isotopes/isobars/isotones/isomers definitions and examples, characteristic X-ray vs gamma, Auger effect, internal conversion.</div>
+
+        <h3>Atomic Particles</h3>
+        <ul>
+          <li><strong>Proton (p+)</strong> — positive charge, in nucleus; Z# = number of protons</li>
+          <li><strong>Neutron (n)</strong> — neutral charge, in nucleus</li>
+          <li><strong>Electron (e&minus;)</strong> — negative charge, orbits nucleus in shells K, L, M, N, O</li>
+          <li><strong>Nucleons</strong> — collective term for protons + neutrons in the nucleus</li>
+        </ul>
+
+        <h3>Atomic Numbers <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li><strong>Atomic Number (Z#)</strong> — number of <em>protons</em>. Defines the element. Never changes for a given element.</li>
+          <li><strong>Mass Number (A#)</strong> — number of nucleons (protons + neutrons). Can vary (different isotopes).</li>
+          <li>Z# = 24 → Chromium (Cr) &nbsp;|&nbsp; Z# = 43 → Technetium (Tc) &nbsp;|&nbsp; Z# = 53 → Iodine (I)</li>
+        </ul>
+
+        <h3>Nuclear Stability — N/Z Ratio <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li>Stable atoms need balanced N/Z ratio (~1:1 for light elements; heavier elements tolerate slightly higher ratios)</li>
+          <li>Too many neutrons → <strong>Beta (β&minus;) decay</strong></li>
+          <li>Too many protons → <strong>Positron (β+) decay</strong> or <strong>Electron Capture (EC)</strong></li>
+        </ul>
+
+        <h3>Nuclide Classifications <span class="exam-flag">TEST</span></h3>
+        <table>
+          <tr><th>Term</th><th>Same</th><th>Different</th><th>Example</th></tr>
+          <tr><td><strong>Isotopes</strong></td><td>Z# (protons)</td><td>A# (neutrons)</td><td>¹³¹I and ¹²³I — both have Z=53</td></tr>
+          <tr><td><strong>Isobars</strong></td><td>A# (mass)</td><td>Z# (protons)</td><td>¹³¹I and ¹³¹Xe — both A=131</td></tr>
+          <tr><td><strong>Isotones</strong></td><td>Neutron count</td><td>Z# and A#</td><td>Same number of neutrons</td></tr>
+          <tr><td><strong>Isomers</strong></td><td>Z# and A#</td><td>Energy state</td><td>⁹⁹Tc and ⁹⁹ᵐTc — metastable form</td></tr>
+        </table>
+        <div class="callout tip"><strong>Memory trick — "BAR":</strong> IsoBARS share the same A# (like bars on a scale — same mass). IsoTOPES share the same tOP number (Z). IsoTONES share the same neuTON count.</div>
+
+        <h3>Characteristic X-ray vs Gamma Ray <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li><strong>Gamma ray (γ)</strong> — originates from the <em>nucleus</em>; excess nuclear energy released after decay</li>
+          <li><strong>Characteristic X-ray</strong> — originates from the <em>electron shell</em>; released when an outer electron fills a vacancy left by an inner-shell electron (e.g., after Electron Capture or Internal Conversion)</li>
+          <li>Both are photons — the difference is <em>origin</em>, not energy level per se</li>
+        </ul>
+
+        <h3>Internal Conversion (IC) <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li>Instead of emitting a gamma, the nucleus transfers excess energy directly to an inner orbital electron, ejecting it</li>
+          <li>The ejected electron is called a <strong>conversion electron</strong></li>
+          <li>Leaves a vacancy in the K or L shell → filled by outer electron → <strong>characteristic X-ray</strong> emitted</li>
+          <li>⁹⁹ᵐTc undergoes isomeric transition primarily by IC (some gamma)</li>
+        </ul>
+
+        <h3>Auger Effect <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li>Instead of emitting a characteristic X-ray, the atom transfers that energy to <em>another orbital electron</em>, ejecting it — called an <strong>Auger electron</strong></li>
+          <li>Auger electrons have very low energy and short range — deposit dose very close to their origin</li>
+          <li>Clinically significant for therapeutic radiopharmaceuticals (e.g., ¹²⁵I, ¹¹¹In)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 2: Nuclide Classifications             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s2">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <h2>Nuclide Classifications &amp; Isomerism</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-i">Section I</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Define isomers, explain metastable state, what is isomeric transition.</div>
+
+        <h3>Isomers (Nuclear)</h3>
+        <ul>
+          <li>Two nuclides with the <strong>same Z# and A#</strong> but different nuclear energy states</li>
+          <li>The higher-energy (excited) state is called <strong>metastable</strong> — written with a lowercase "m" (e.g., <sup>99m</sup>Tc)</li>
+          <li>The metastable nucleus releases its extra energy via <strong>Isomeric Transition (IT)</strong></li>
+        </ul>
+
+        <h3>Isomeric Transition (IT)</h3>
+        <ul>
+          <li>The metastable nucleus drops to a lower energy state, releasing energy as:
+            <ul>
+              <li>A <strong>gamma photon</strong> (most common)</li>
+              <li>A <strong>conversion electron</strong> (internal conversion)</li>
+            </ul>
+          </li>
+          <li><sup>99m</sup>Tc → <sup>99</sup>Tc + 140 keV gamma &nbsp; <span class="exam-flag">TEST</span></li>
+          <li>No change in Z# or A# — only energy state changes</li>
+        </ul>
+
+        <h3>Why <sup>99m</sup>Tc is Ideal for Nuclear Medicine</h3>
+        <ul>
+          <li>140 keV gamma — optimal for gamma cameras</li>
+          <li>6-hour physical half-life — short enough for safety, long enough for imaging</li>
+          <li>No alpha or beta emission — lower radiation dose to patient</li>
+          <li>Readily available from Mo-99/Tc-99m generator</li>
+          <li>Easily labeled to many pharmaceuticals</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 3: Radioactive Decay Modes             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s3">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <h2>Radioactive Decay Modes</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-i">Section I</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Alpha, Beta, Positron, EC, IT, fission — particle emitted, change in Z/A, clinical examples.</div>
+
+        <h3>Alpha Decay (α)</h3>
+        <ul>
+          <li>Emits an <strong>alpha particle</strong> (2 protons + 2 neutrons = ⁴He nucleus)</li>
+          <li>Z decreases by 2, A decreases by 4</li>
+          <li>High LET, very short range (cm in air, μm in tissue)</li>
+          <li>Used in targeted alpha therapy (e.g., Ra-223)</li>
+        </ul>
+
+        <h3>Beta Minus Decay (β&minus;)</h3>
+        <ul>
+          <li>Emits a <strong>beta particle</strong> (electron) + antineutrino</li>
+          <li>Neutron → Proton + β&minus; &nbsp; (Z increases by 1, A unchanged)</li>
+          <li>Occurs in neutron-rich (heavy) nuclides</li>
+          <li>Examples: <sup>131</sup>I, <sup>32</sup>P, <sup>89</sup>Sr, <sup>153</sup>Sm (therapy agents)</li>
+        </ul>
+
+        <h3>Positron Decay (β+)</h3>
+        <ul>
+          <li>Emits a <strong>positron</strong> (antielectron) + neutrino</li>
+          <li>Proton → Neutron + β+ &nbsp; (Z decreases by 1, A unchanged)</li>
+          <li>Requires >1.022 MeV energy difference (must exceed 2 × electron rest mass)</li>
+          <li>Positron annihilates with electron → two 511 keV photons at 180°</li>
+          <li>Examples: <sup>18</sup>F, <sup>11</sup>C, <sup>13</sup>N, <sup>15</sup>O (PET agents) <span class="exam-flag">TEST</span></li>
+        </ul>
+
+        <h3>Electron Capture (EC)</h3>
+        <ul>
+          <li>Nucleus captures an inner-shell electron (most likely from <strong>L shell</strong> <span class="exam-flag">TEST</span>)</li>
+          <li>Proton + e&minus; → Neutron + neutrino &nbsp; (Z decreases by 1, A unchanged)</li>
+          <li>Leaves K or L shell vacancy → characteristic X-ray or Auger electron emitted</li>
+          <li>Examples: <sup>201</sup>Tl, <sup>67</sup>Ga, <sup>111</sup>In, <sup>123</sup>I</li>
+          <li>Competes with positron decay when energy difference &lt;1.022 MeV</li>
+        </ul>
+
+        <h3>Fission</h3>
+        <ul>
+          <li>Heavy nucleus splits into two smaller nuclei (fission fragments) + 2–3 neutrons + energy</li>
+          <li>Requires a heavy element (Z ≥ 92, e.g., ²³⁵U)</li>
+          <li>Products are <strong>neutron-rich</strong> → undergo beta minus decay</li>
+          <li>Main method for producing <strong>no-carrier-added (NCA) Mo-99</strong> in a reactor</li>
+        </ul>
+
+        <h3>Decay Mode Summary Table</h3>
+        <table>
+          <tr><th>Mode</th><th>Particle Emitted</th><th>Change in Z</th><th>Change in A</th></tr>
+          <tr><td>Alpha</td><td>α (⁴He)</td><td>&minus;2</td><td>&minus;4</td></tr>
+          <tr><td>Beta&minus;</td><td>β&minus; + ν̄</td><td>+1</td><td>0</td></tr>
+          <tr><td>Positron</td><td>β+ + ν</td><td>&minus;1</td><td>0</td></tr>
+          <tr><td>Electron Capture</td><td>neutrino (+ X-ray)</td><td>&minus;1</td><td>0</td></tr>
+          <tr><td>Isomeric Transition</td><td>γ or conversion e&minus;</td><td>0</td><td>0</td></tr>
+          <tr><td>Fission</td><td>fragments + neutrons</td><td>varies</td><td>varies</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 4: Half-Life                           -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s4">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h2>Half-Life</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-i">Section I</span><span class="section-badge badge-ii">Section II</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Physical vs biological vs effective half-life, formula for effective t½, decay calculations.</div>
+
+        <h3>Physical Half-Life (T<sub>p</sub>)</h3>
+        <ul>
+          <li>Time for half the radioactive atoms to decay — determined by nuclear properties, cannot be changed</li>
+          <li>After 1 T<sub>p</sub>: 50% remains &nbsp;|&nbsp; After 2: 25% &nbsp;|&nbsp; After 3: 12.5% &nbsp;|&nbsp; After 7: ~1%</li>
+        </ul>
+
+        <h3>Biological Half-Life (T<sub>b</sub>)</h3>
+        <ul>
+          <li>Time for the body to eliminate half the administered substance via normal biological processes (metabolism, excretion)</li>
+          <li>Varies by organ, patient physiology, and pharmaceutical form</li>
+        </ul>
+
+        <h3>Effective Half-Life (T<sub>eff</sub>) <span class="exam-flag">TEST</span></h3>
+        <div class="formula-box">T<sub>eff</sub> = (T<sub>p</sub> × T<sub>b</sub>) / (T<sub>p</sub> + T<sub>b</sub>)</div>
+        <ul>
+          <li>Always <strong>shorter</strong> than either T<sub>p</sub> or T<sub>b</sub> alone</li>
+          <li>Reflects the actual rate of radioactivity loss from an organ (physical decay + biological clearance)</li>
+          <li>Used for internal dosimetry calculations</li>
+        </ul>
+
+        <h3>Key Half-Lives to Know</h3>
+        <table>
+          <tr><th>Nuclide</th><th>T<sub>½</sub></th><th>Decay Mode</th></tr>
+          <tr><td><sup>99m</sup>Tc</td><td>6.02 hours</td><td>IT (γ 140 keV)</td></tr>
+          <tr><td><sup>99</sup>Mo</td><td>66 hours</td><td>β&minus;</td></tr>
+          <tr><td><sup>131</sup>I</td><td>8.04 days</td><td>β&minus; + γ</td></tr>
+          <tr><td><sup>123</sup>I</td><td>13.2 hours</td><td>EC + γ</td></tr>
+          <tr><td><sup>201</sup>Tl</td><td>73 hours</td><td>EC</td></tr>
+          <tr><td><sup>67</sup>Ga</td><td>78 hours</td><td>EC + γ</td></tr>
+          <tr><td><sup>18</sup>F</td><td>110 minutes</td><td>β+</td></tr>
+          <tr><td><sup>111</sup>In</td><td>67 hours</td><td>EC + γ</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 5: Specific Activity & Carrier-Free    -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s5">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <h2>Specific Activity &amp; Carrier-Free</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-ii">Section II</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Define specific activity, specific concentration, carrier-free, non-carrier-added (NCA).</div>
+
+        <h3>Specific Activity</h3>
+        <ul>
+          <li>Amount of radioactivity per unit mass of radionuclide</li>
+          <li>Units: <strong>mCi/mg</strong> or <strong>GBq/mg</strong></li>
+          <li>Higher specific activity = more radioactive atoms per unit mass = less carrier mass needed to achieve a dose</li>
+        </ul>
+
+        <h3>Specific Concentration</h3>
+        <ul>
+          <li>Amount of radioactivity per unit volume</li>
+          <li>Units: <strong>mCi/mL</strong> or <strong>MBq/mL</strong></li>
+          <li>Practical for calculating doses from vials/generators</li>
+        </ul>
+
+        <h3>Carrier-Free (CF)</h3>
+        <ul>
+          <li>A radionuclide preparation with <strong>no stable isotope of the same element</strong> present</li>
+          <li>Theoretically maximum possible specific activity</li>
+          <li>Practically impossible to achieve (always trace contamination)</li>
+        </ul>
+
+        <h3>No-Carrier-Added (NCA) <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li>No stable isotope of the radionuclide was <em>intentionally</em> added during production</li>
+          <li>Practically achievable — fission-produced Mo-99 is NCA (separated from U-235, different element)</li>
+          <li>Neutron activation produces <em>carrier-added</em> product because stable and radioactive isotopes of the <em>same element</em> coexist after bombardment</li>
+        </ul>
+
+        <div class="callout tip"><strong>Key distinction:</strong> Fission = NCA (Mo is a different element from U). Neutron activation = carrier-added (bombarding stable Mo-98 makes Mo-99 — same element).</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 6: Radionuclide Production             -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s6">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <h2>Radionuclide Production</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-ii">Section II</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Three methods of production, fission vs neutron activation differences, cyclotron process, NCA vs carrier-added, examples of each.</div>
+
+        <h3>1. Nuclear Reactor — Fission</h3>
+        <ul>
+          <li>²³⁵U + neutron → fission fragments (many different radionuclides) + 2–3 neutrons + energy</li>
+          <li>Products are <strong>neutron-rich</strong> → decay by β&minus;</li>
+          <li>Mo-99 is a major fission product — extracted from the fission fragments</li>
+          <li>Results in <strong>no-carrier-added (NCA)</strong> product — high specific activity</li>
+          <li>Disadvantage: requires highly enriched ²³⁵U target; produces radioactive waste</li>
+        </ul>
+
+        <h3>2. Nuclear Reactor — Neutron Activation</h3>
+        <ul>
+          <li>Stable target nucleus captures a thermal neutron → radioactive nuclide of the <em>same element</em></li>
+          <li>Example: ⁹⁸Mo + n → ⁹⁹Mo &nbsp;|&nbsp; ⁵⁸Fe + n → ⁵⁹Fe</li>
+          <li>Results in <strong>carrier-added</strong> product — radioactive and stable isotopes of same element mixed</li>
+          <li>Lower specific activity than fission-produced nuclides</li>
+          <li>Simpler process; widely used for many nuclides (I-131, P-32, Cr-51, Sm-153)</li>
+        </ul>
+
+        <h3>3. Particle Accelerator (Cyclotron)</h3>
+        <ul>
+          <li>Charged particles (protons, deuterons, α) accelerated by alternating magnetic/electric fields in a spiral path</li>
+          <li>Bombard a stable target → nuclear reaction → new radionuclide (usually <strong>proton-rich</strong>) → decay by β+ or EC</li>
+          <li>Results in <strong>NCA</strong> product (product is different element from target)</li>
+          <li>Examples: ¹⁸F (from ¹⁸O water), ¹²³I (from ¹²⁴Xe), ⁶⁷Ga, ²⁰¹Tl, ¹¹¹In</li>
+          <li>Short-lived PET nuclides (¹⁸F, ¹¹C, ¹³N, ¹⁵O) must be produced on-site or nearby</li>
+        </ul>
+
+        <h3>Production Method Comparison</h3>
+        <table>
+          <tr><th>Feature</th><th>Fission</th><th>Neutron Activation</th><th>Cyclotron</th></tr>
+          <tr><td>Equipment</td><td>Nuclear reactor</td><td>Nuclear reactor</td><td>Cyclotron</td></tr>
+          <tr><td>Product type</td><td>Neutron-rich</td><td>Neutron-rich</td><td>Proton-rich</td></tr>
+          <tr><td>Decay mode</td><td>β&minus;</td><td>β&minus;</td><td>β+ or EC</td></tr>
+          <tr><td>Carrier status</td><td>NCA</td><td>Carrier-added</td><td>NCA</td></tr>
+          <tr><td>Specific activity</td><td>High</td><td>Low–moderate</td><td>High</td></tr>
+          <tr><td>Key example</td><td>Mo-99</td><td>I-131, P-32</td><td>F-18, Tl-201</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 7: Generators                         -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s7">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <h2>Generators</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-iii">Section III</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Definition, parts and function, types (wet/dry), elution process, what comes out of a Tc-99m elution, Mo-99 breakthrough limit.</div>
+
+        <h3>What is a Generator?</h3>
+        <ul>
+          <li>A device that contains a long-lived parent radionuclide that decays to a short-lived daughter</li>
+          <li>Allows a hospital/pharmacy to produce short-lived nuclides on-site without a reactor or cyclotron</li>
+          <li>Most important: <strong>Mo-99/Tc-99m generator</strong></li>
+        </ul>
+
+        <h3>Generator Parts</h3>
+        <ul>
+          <li><strong>Lead shield</strong> — reduces radiation exposure to staff</li>
+          <li><strong>Alumina (Al₂O₃) column</strong> — parent Mo-99 is bound as molybdate (MoO₄²&minus;) to the column</li>
+          <li><strong>Inlet needle</strong> — saline eluent enters here (through a vented vial)</li>
+          <li><strong>Outlet needle</strong> — Tc-99m eluate exits here (into an evacuated collection vial)</li>
+          <li><strong>Evacuated collection vial</strong> — creates negative pressure to draw saline through the column</li>
+        </ul>
+
+        <h3>Types of Generators</h3>
+        <ul>
+          <li><strong>Wet (liquid) column</strong> — column remains wet between elutions; most common for Mo/Tc generators</li>
+          <li><strong>Dry column</strong> — column is dried between elutions; less common</li>
+        </ul>
+
+        <h3>Elution Process <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li>Sterile saline (0.9% NaCl) is passed through the column</li>
+          <li>Tc-99m (as pertechnetate, TcO₄&minus;) <strong>washes off</strong> the column; Mo-99 (MoO₄²&minus;) stays bound</li>
+          <li>First elution after standing = highest Tc-99m yield</li>
+          <li>Column should be eluted every 24 hours to maximize yield</li>
+        </ul>
+
+        <h3>Contents of a Tc-99m Elution</h3>
+        <ul>
+          <li><strong>Tc-99m pertechnetate</strong> — the desired product (~95–99%)</li>
+          <li><strong>Free (unbound) Tc-99m</strong> — small amount; goes to thyroid, stomach, salivary glands if injected</li>
+          <li><strong>Mo-99 (moly breakthrough)</strong> — unwanted; must be tested before use</li>
+          <li><strong>Al³+ (aluminum breakthrough)</strong> — from alumina column; must be tested</li>
+        </ul>
+
+        <h3>Mo-99 Breakthrough Limit <span class="exam-flag">TEST</span></h3>
+        <div class="callout warn">
+          <strong>NRC limit:</strong> Mo-99 breakthrough must be <strong>≤ 0.15 μCi Mo-99 per mCi Tc-99m</strong> at time of administration.
+        </div>
+        <ul>
+          <li>Test method: <strong>Lead shield (pot) method</strong> — Mo-99 (higher energy) penetrates the lead; Tc-99m (lower energy) is absorbed</li>
+          <li>Measured using a dose calibrator with and without the lead shield</li>
+        </ul>
+
+        <h3>Aluminum Breakthrough Limit</h3>
+        <div class="callout warn">
+          <strong>USP limit:</strong> Al³+ must be <strong>≤ 10 μg Al per mL</strong> of eluate.
+        </div>
+        <ul>
+          <li>Test method: <strong>Colorimetric test</strong> — aurintricarboxylic acid (ATA) color strip compared to standard</li>
+          <li>Al³+ can interfere with RBC labeling, cause colloid formation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 8: Generator Equilibrium               -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s8">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <h2>Generator Equilibrium</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-iii">Section III</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Transient vs secular equilibrium — definitions, conditions, graphs, examples.</div>
+
+        <h3>Transient Equilibrium <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li>Occurs when the <strong>parent T½ is only moderately longer</strong> than the daughter T½ (roughly 10×)</li>
+          <li>After equilibrium is reached, daughter activity <em>appears to decay</em> at the same rate as the parent</li>
+          <li>Daughter activity <strong>exceeds parent activity</strong> at equilibrium</li>
+          <li>Example: <strong>Mo-99 (66 h) → Tc-99m (6 h)</strong> — classic transient equilibrium generator</li>
+          <li>Equilibrium reached in ~4–5 daughter half-lives (~24 h for Mo/Tc)</li>
+        </ul>
+
+        <h3>Secular Equilibrium</h3>
+        <ul>
+          <li>Occurs when the <strong>parent T½ is vastly longer</strong> than the daughter (thousands to millions of times)</li>
+          <li>At equilibrium, parent and daughter activities are <strong>equal</strong></li>
+          <li>Example: <strong>Ra-226 (1600 y) → Rn-222 (3.8 d)</strong></li>
+          <li>Once equilibrium is reached, daughter activity is essentially constant (parent barely decays)</li>
+        </ul>
+
+        <h3>Key Differences</h3>
+        <table>
+          <tr><th>Feature</th><th>Transient</th><th>Secular</th></tr>
+          <tr><td>Parent vs daughter T½</td><td>Parent ~10× longer</td><td>Parent vastly longer</td></tr>
+          <tr><td>Daughter activity at equilibrium</td><td>Greater than parent</td><td>Equal to parent</td></tr>
+          <tr><td>After separation</td><td>Daughter grows back (24 h for Mo/Tc)</td><td>Daughter grows back slowly</td></tr>
+          <tr><td>Key example</td><td>Mo-99/Tc-99m</td><td>Ra-226/Rn-222</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 9: Technetium-99m                      -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s9">
+      <div class="section-header">
+        <div class="section-num">9</div>
+        <h2>Technetium-99m</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-iii">Section III</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Tc-99m oxidation states, reducing agents, free Tc-99m organs, decreased generator yield causes.</div>
+
+        <h3>Tc-99m Oxidation States</h3>
+        <ul>
+          <li>Pertechnetate from generator = Tc<sup>7+</sup> (fully oxidized)</li>
+          <li>Tc<sup>7+</sup> does NOT bind well to most pharmaceuticals — must be <strong>reduced</strong></li>
+          <li>Most kits require Tc in a lower oxidation state (Tc<sup>4+</sup>, Tc<sup>5+</sup>) for labeling</li>
+        </ul>
+
+        <h3>Reducing Agents <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li><strong>Stannous chloride (SnCl₂)</strong> — most common reducing agent in Tc-99m kits</li>
+          <li>Reduces Tc<sup>7+</sup> → Tc<sup>4+</sup> or lower, allowing binding to the pharmaceutical ligand</li>
+          <li>Must be used in correct amount — too little = poor labeling; too much = reduced radiochemical purity</li>
+        </ul>
+
+        <h3>Free Tc-99m Organs <span class="exam-flag">TEST</span></h3>
+        <div class="callout warn">
+          Free (unbound) Tc-99m pertechnetate <strong>concentrates in: thyroid, stomach (gastric mucosa), salivary glands, choroid plexus</strong>.
+        </div>
+        <ul>
+          <li>If a kit has poor labeling efficiency (high free Tc), these organs will show up on scan</li>
+          <li>Thyroid visualization on a non-thyroid scan = sign of free Tc contamination</li>
+        </ul>
+
+        <h3>Causes of Decreased Generator Yield</h3>
+        <ul>
+          <li>Eluting too frequently (insufficient buildup time)</li>
+          <li>Column damage or channeling</li>
+          <li>Improper elution technique (air entering system)</li>
+          <li>Generator age — Mo-99 has decayed significantly</li>
+          <li>Alumina column degradation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 10: Physiochemical QC                  -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s10">
+      <div class="section-header">
+        <div class="section-num">10</div>
+        <h2>Physiochemical Quality Control</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-iv">Section IV</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> 6 physiochemical tests, radiochemical purity methods (ITLC, paper chromatography, HPLC), impurity types, Mo/Al breakthrough tests.</div>
+
+        <h3>The 6 Physiochemical QC Tests</h3>
+        <ol>
+          <li><strong>Physical Properties</strong> — visual inspection: color, clarity, particulate matter, label check</li>
+          <li><strong>pH</strong> — must be within acceptable range for IV injection (USP limit: 4–8 for most RPs); tested with pH paper or meter</li>
+          <li><strong>Ionic Strength</strong> — osmolarity of solution; must be isotonic or near-isotonic for IV use</li>
+          <li><strong>Radionuclidic Purity</strong> — % of total radioactivity that is the desired radionuclide; Mo-99 breakthrough is the primary radionuclidic impurity in Tc-99m</li>
+          <li><strong>Chemical Purity</strong> — absence of non-radioactive chemical contaminants; Al³+ from the alumina column is primary concern</li>
+          <li><strong>Radiochemical Purity (RCP)</strong> — % of total radioactivity in the desired chemical form <span class="exam-flag">TEST</span></li>
+        </ol>
+
+        <h3>Radiochemical Purity Tests</h3>
+        <ul>
+          <li><strong>ITLC (Instant Thin Layer Chromatography)</strong> — most common for Tc-99m kits; silica gel strips run with specific solvent; separates free Tc, hydrolyzed Tc, and labeled compound</li>
+          <li><strong>Paper Chromatography</strong> — similar principle; different solvent/paper combinations used</li>
+          <li><strong>HPLC (High Performance Liquid Chromatography)</strong> — most precise; used for complex molecules (peptides, MoAbs)</li>
+          <li>USP requires RCP ≥ 95% for most Tc-99m radiopharmaceuticals</li>
+        </ul>
+
+        <h3>Types of Impurities</h3>
+        <table>
+          <tr><th>Type</th><th>Definition</th><th>Example</th></tr>
+          <tr><td>Radionuclidic</td><td>Wrong radionuclide present</td><td>Mo-99 in Tc-99m eluate</td></tr>
+          <tr><td>Radiochemical</td><td>Right nuclide, wrong chemical form</td><td>Free Tc-99m in a labeled kit</td></tr>
+          <tr><td>Chemical</td><td>Non-radioactive chemical contaminant</td><td>Al³+ from alumina column</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 11: Biologic QC & Sterility            -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s11">
+      <div class="section-header">
+        <div class="section-num">11</div>
+        <h2>Biologic QC &amp; Sterility</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-iv">Section IV</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Sterility methods (2 types), sterility test methods (FTM/SCD), pyrogenicity tests (LAL vs Rabbit), toxicity/LD50.</div>
+
+        <h3>The 4 Biologic QC Tests</h3>
+        <ol>
+          <li>Sterility</li>
+          <li>Pyrogenicity (apyrogenicity)</li>
+          <li>Toxicity</li>
+          <li>General safety</li>
+        </ol>
+
+        <h3>Sterility — Two Sterilization Methods <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li><strong>Autoclave (moist heat / steam sterilization)</strong> — 121°C at 15 psi for 15–30 minutes; kills all organisms including spores; most reliable method; used when heat-stable</li>
+          <li><strong>Membrane filtration (0.22 μm filter)</strong> — used for heat-labile RPs; physically removes bacteria; does NOT kill viruses or prions; must use a 0.22 μm (or smaller) pore size filter</li>
+        </ul>
+
+        <h3>Sterility Verification Tests <span class="exam-flag">TEST</span></h3>
+        <ul>
+          <li><strong>FTM (Fluid Thioglycollate Medium)</strong> — detects aerobic and anaerobic bacteria; incubated 14 days at 30–35°C</li>
+          <li><strong>SCD (Soybean Casein Digest / Tryptic Soy Broth)</strong> — detects fungi and aerobic bacteria; incubated 14 days at 20–25°C</li>
+          <li>Short half-life RPs are released before sterility test results are available (retroactive testing)</li>
+        </ul>
+
+        <h3>Pyrogenicity</h3>
+        <ul>
+          <li>Pyrogens = fever-producing substances (usually bacterial endotoxins/lipopolysaccharides)</li>
+          <li><strong>LAL Test (Limulus Amebocyte Lysate)</strong> — horseshoe crab blood extract; rapid, sensitive; detects gram-negative endotoxins; <em>preferred method</em></li>
+          <li><strong>Rabbit Test</strong> — inject RP IV into 3 rabbits; monitor rectal temperature for 3 hours; rise of &gt;0.5°C = pyrogen positive; older method, now largely replaced by LAL</li>
+        </ul>
+
+        <h3>Toxicity — LD50/60</h3>
+        <ul>
+          <li><strong>LD50</strong> — lethal dose that kills <strong>50%</strong> of a test population</li>
+          <li><strong>LD50/60</strong> — lethal dose that kills 50% within <strong>60 days</strong></li>
+          <li>Radiopharmaceuticals must be non-toxic at diagnostic doses (far below LD50)</li>
+          <li>Determined in animal studies before human use</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 12: RP Kits                            -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s12">
+      <div class="section-header">
+        <div class="section-num">12</div>
+        <h2>Radiopharmaceutical Kits (RP Kits)</h2>
+      </div>
+      <div class="section-body">
+        <span class="section-badge badge-iv">Section IV</span>
+        <div class="callout exam"><strong>Final Exam Topics:</strong> Chemical bonds, 4 labeling methods, 8 labeling factors, kit contents, aseptic prep procedure.</div>
+
+        <h3>Chemical Bonds in RP Kits</h3>
+        <ul>
+          <li><strong>Ionic bond</strong> — transfer of electrons between atoms; strong electrostatic attraction (metal + nonmetal)</li>
+          <li><strong>Covalent bond</strong> — sharing of electrons between atoms; found in most organic pharmaceutical molecules</li>
+          <li><strong>Coordinate covalent (dative) bond</strong> — both electrons donated by one atom; Tc-99m forms coordinate covalent bonds with many ligands</li>
+          <li><strong>Chelation</strong> — a ligand with multiple donor atoms forms a ring structure around a metal ion (e.g., DTPA, HMPAO chelating Tc-99m)</li>
+        </ul>
+
+        <h3>4 Radiolabeling Methods</h3>
+        <ol>
+          <li><strong>Isotopic labeling</strong> — radioactive isotope of the same element replaces a stable atom in the molecule (e.g., ¹²³I replacing ¹²⁷I in MIBG)</li>
+          <li><strong>Non-isotopic labeling</strong> — a foreign radioactive atom is attached to the molecule (e.g., Tc-99m chelated to HMPAO)</li>
+          <li><strong>Biosynthetic labeling</strong> — radioactive atom incorporated during biological synthesis (e.g., ¹⁴C-labeled compounds)</li>
+          <li><strong>Recoil labeling</strong> — energy from nuclear reaction drives incorporation (specialized research technique)</li>
+        </ol>
+
+        <h3>8 Factors Affecting Radiolabeling Efficiency</h3>
+        <ol>
+          <li><strong>pH</strong> — must be optimal for the kit (most kits: slightly acidic or neutral)</li>
+          <li><strong>Temperature</strong> — higher temperature generally speeds labeling (some kits require heating)</li>
+          <li><strong>Concentration of reducing agent</strong> — too little = poor labeling; too much = impurities</li>
+          <li><strong>Concentration of Tc-99m</strong> — affects competition with free Tc</li>
+          <li><strong>Ionic strength</strong> — affects binding</li>
+          <li><strong>Presence of oxidizing agents</strong> — O₂ can re-oxidize reduced Tc, ruining labeling</li>
+          <li><strong>Time</strong> — incubation period needed for complete labeling</li>
+          <li><strong>Order of mixing</strong> — some kits require specific sequence</li>
+        </ol>
+
+        <h3>Contents of a Lyophilized RP Kit</h3>
+        <ul>
+          <li>Pharmaceutical ligand (lyophilized/freeze-dried)</li>
+          <li>Reducing agent (usually stannous chloride, SnCl₂)</li>
+          <li>Antioxidants / stabilizers (e.g., ascorbic acid, gentisic acid)</li>
+          <li>Buffers (to maintain pH)</li>
+          <li>Inert fillers</li>
+        </ul>
+
+        <h3>Aseptic Preparation Procedure</h3>
+        <ol>
+          <li>Swab tops of Tc-99m vial and kit vial with 70% isopropyl alcohol</li>
+          <li>Withdraw appropriate volume of Tc-99m eluate with syringe/needle</li>
+          <li>Inject into kit vial through stopper</li>
+          <li>Mix gently; allow incubation time per package insert</li>
+          <li>Perform radiochemical purity test (ITLC) before use</li>
+          <li>Label vial with nuclide, activity, volume, date/time, preparer initials, expiration</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 13: Syllabus Chapter List              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s13">
+      <div class="section-header">
+        <div class="section-num">13</div>
+        <h2>Syllabus Chapter List — NMT-134 Nuclear Pharmacy</h2>
+      </div>
+      <div class="section-body">
+        <div class="callout"><strong>NMT-134 Nuclear Pharmacy</strong> — the four course sections and their corresponding topics, as covered in the SoftChalk lessons and study guide.</div>
+
+        <h3><span class="section-badge badge-i">Section I</span> Nuclear Physics Fundamentals</h3>
+        <table>
+          <tr><th>Chapter / Lesson</th><th>Key Topics</th></tr>
+          <tr><td>Atomic Theory</td><td>Atoms, protons, neutrons, electrons; elements, compounds; atomic and mass numbers (Z#, A#); orbital shells</td></tr>
+          <tr><td>Chemical Structure</td><td>Nucleus, nucleons, orbital shells K–O; stability and N/Z ratio</td></tr>
+          <tr><td>Nuclides</td><td>Isotopes, isobars, isotones, isomers; definitions, examples, memory tricks</td></tr>
+          <tr><td>Types of Radiation</td><td>Alpha, beta, positron, gamma, X-ray; characteristics, ranges, shielding</td></tr>
+          <tr><td>Radioactive Decay</td><td>All six decay modes; particle emitted, Z/A changes, clinical examples; decay schemes</td></tr>
+          <tr><td>Decay Schemes</td><td>Diagram interpretation; IT, IC, characteristic X-rays, Auger electrons</td></tr>
+        </table>
+
+        <h3><span class="section-badge badge-ii">Section II</span> Radionuclide Production</h3>
+        <table>
+          <tr><th>Chapter / Lesson</th><th>Key Topics</th></tr>
+          <tr><td>Production Overview</td><td>Three production methods; definitions; NCA vs carrier-added; specific activity and concentration</td></tr>
+          <tr><td>Nuclear Reactors — Fission</td><td>²³⁵U target; fission products; NCA product; Mo-99 production; advantages/disadvantages</td></tr>
+          <tr><td>Nuclear Reactors — Neutron Activation</td><td>Target + neutron → radioactive product; carrier-added; examples (I-131, P-32, Cr-51)</td></tr>
+          <tr><td>Particle Accelerators / Cyclotron</td><td>Cyclotron physics; proton-rich products; PET nuclides; NCA product; on-site requirement for short T½</td></tr>
+          <tr><td>Radiopharmaceutical Basics</td><td>Definition; desired properties; ideal imaging agent characteristics; clinical radionuclide table</td></tr>
+        </table>
+
+        <h3><span class="section-badge badge-iii">Section III</span> Generators</h3>
+        <table>
+          <tr><th>Chapter / Lesson</th><th>Key Topics</th></tr>
+          <tr><td>Introduction to Generators</td><td>Definition; advantages; types (wet/dry); parent-daughter pairs</td></tr>
+          <tr><td>Generator Parts and Function</td><td>Lead shield, alumina column, inlet/outlet needles, evacuated vial; saline eluent flow</td></tr>
+          <tr><td>Generator Elution</td><td>Elution procedure; pertechnetate form; contents of eluate; elution frequency; first elution yield</td></tr>
+          <tr><td>Generator Equilibrium</td><td>Transient vs secular equilibrium; Mo-99/Tc-99m as transient model; regrowth after elution</td></tr>
+          <tr><td>Moly Efficiency &amp; Generator Size</td><td>Efficiency calculation; generator size selection; expiration; Mo-99 activity calibration</td></tr>
+          <tr><td>Technetium-99m</td><td>Oxidation states; reducing agents (SnCl₂); free Tc organs; ideal properties for imaging</td></tr>
+          <tr><td>Decreased Yield</td><td>Causes: elution frequency, column damage, age, air entry, Al³+ contamination</td></tr>
+        </table>
+
+        <h3><span class="section-badge badge-iv">Section IV</span> Quality Control</h3>
+        <table>
+          <tr><th>Chapter / Lesson</th><th>Key Topics</th></tr>
+          <tr><td>Introduction to QC</td><td>Why QC; when performed; 7 things to know per test; physiochemical vs biologic categories</td></tr>
+          <tr><td>Physical Properties</td><td>Color, clarity, particulate matter; visual inspection; labeling requirements</td></tr>
+          <tr><td>pH</td><td>Acceptable range; pH paper vs meter; clinical significance</td></tr>
+          <tr><td>Ionic Strength &amp; Radionuclidic Purity</td><td>Osmolarity; Mo-99 breakthrough; lead shield method; ≤0.15 μCi/mCi limit</td></tr>
+          <tr><td>Chemical Purity</td><td>Al³+ breakthrough; ATA colorimetric test; ≤10 μg/mL limit</td></tr>
+          <tr><td>Radiochemical Purity</td><td>ITLC, paper chromatography, HPLC; free/hydrolyzed/labeled Tc; ≥95% required</td></tr>
+          <tr><td>Biologic Tests — Sterility</td><td>Autoclave vs membrane filtration; FTM and SCD media; 14-day incubation; retroactive testing</td></tr>
+          <tr><td>Pyrogenicity</td><td>LAL test (horseshoe crab); Rabbit test; endotoxin limits</td></tr>
+          <tr><td>Toxicity</td><td>LD50/60 definition; animal testing; diagnostic dose safety margin</td></tr>
+          <tr><td>RP Kits — Chemical Bonds</td><td>Ionic, covalent, coordinate covalent, chelation; examples with Tc-99m</td></tr>
+          <tr><td>RP Kits — Radiolabeling Methods</td><td>4 methods: isotopic, non-isotopic, biosynthetic, recoil</td></tr>
+          <tr><td>RP Kits — Labeling Factors</td><td>8 factors: pH, temperature, reducing agent concentration, Tc concentration, ionic strength, oxidants, time, mixing order</td></tr>
+          <tr><td>Contents of an RP Kit</td><td>Ligand, SnCl₂, antioxidants, buffers, fillers; aseptic prep procedure</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SECTION 14: Glossary                           -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <div class="section" id="s14">
+      <div class="section-header">
+        <div class="section-num">14</div>
+        <h2>Glossary</h2>
+      </div>
+      <div class="section-body">
+        <dl class="glossary-grid">
+          <div class="glossary-card"><dt>Atomic Number (Z#)</dt><dd>Number of protons in an atom's nucleus. Defines the element.</dd></div>
+          <div class="glossary-card"><dt>Mass Number (A#)</dt><dd>Total number of nucleons (protons + neutrons) in the nucleus.</dd></div>
+          <div class="glossary-card"><dt>Nucleons</dt><dd>Collective term for protons and neutrons in the nucleus.</dd></div>
+          <div class="glossary-card"><dt>Isotopes</dt><dd>Nuclides with the same Z# (protons) but different A# (different neutron count).</dd></div>
+          <div class="glossary-card"><dt>Isobars</dt><dd>Nuclides with the same A# (mass number) but different Z# (different elements).</dd></div>
+          <div class="glossary-card"><dt>Isotones</dt><dd>Nuclides with the same number of neutrons but different Z# and A#.</dd></div>
+          <div class="glossary-card"><dt>Isomers (nuclear)</dt><dd>Nuclides with the same Z# and A# but different nuclear energy states. The higher-energy state is metastable (e.g., ⁹⁹ᵐTc).</dd></div>
+          <div class="glossary-card"><dt>Isomeric Transition (IT)</dt><dd>Decay mode where a metastable nucleus drops to ground state, emitting a gamma photon or conversion electron. No change in Z or A.</dd></div>
+          <div class="glossary-card"><dt>Internal Conversion (IC)</dt><dd>Nuclear excitation energy transferred directly to an orbital electron, which is then ejected as a conversion electron.</dd></div>
+          <div class="glossary-card"><dt>Auger Electron</dt><dd>Electron ejected when characteristic X-ray energy is transferred to another orbital electron instead of being emitted. Very short range.</dd></div>
+          <div class="glossary-card"><dt>Physical Half-Life (T½)</dt><dd>Time for half of the radioactive atoms in a sample to decay. A constant property of each radionuclide.</dd></div>
+          <div class="glossary-card"><dt>Biological Half-Life (T<sub>b</sub>)</dt><dd>Time for the body to eliminate half of an administered substance through biological processes.</dd></div>
+          <div class="glossary-card"><dt>Effective Half-Life (T<sub>eff</sub>)</dt><dd>Combined rate of radioactivity loss from an organ. T<sub>eff</sub> = (T<sub>p</sub> × T<sub>b</sub>) / (T<sub>p</sub> + T<sub>b</sub>). Always shorter than either alone.</dd></div>
+          <div class="glossary-card"><dt>Specific Activity</dt><dd>Radioactivity per unit mass (mCi/mg or GBq/mg).</dd></div>
+          <div class="glossary-card"><dt>Specific Concentration</dt><dd>Radioactivity per unit volume (mCi/mL or MBq/mL).</dd></div>
+          <div class="glossary-card"><dt>Carrier-Free (CF)</dt><dd>No stable isotope of the same element present. Theoretically maximum specific activity.</dd></div>
+          <div class="glossary-card"><dt>No-Carrier-Added (NCA)</dt><dd>No stable isotope of the radionuclide was intentionally added during production. Practically high specific activity.</dd></div>
+          <div class="glossary-card"><dt>Transient Equilibrium</dt><dd>Daughter T½ is roughly 1/10 of parent T½. Daughter activity exceeds parent at equilibrium. Example: Mo-99/Tc-99m.</dd></div>
+          <div class="glossary-card"><dt>Secular Equilibrium</dt><dd>Parent T½ vastly exceeds daughter T½. At equilibrium, parent and daughter activities are equal. Example: Ra-226/Rn-222.</dd></div>
+          <div class="glossary-card"><dt>Pertechnetate (TcO₄⁻)</dt><dd>Chemical form of Tc-99m as it elutes from a Mo/Tc generator. Fully oxidized (Tc⁷⁺). Must be reduced for most kit labeling.</dd></div>
+          <div class="glossary-card"><dt>Stannous Chloride (SnCl₂)</dt><dd>The most common reducing agent used in Tc-99m radiopharmaceutical kits to reduce Tc⁷⁺ to a lower oxidation state for labeling.</dd></div>
+          <div class="glossary-card"><dt>Mo-99 Breakthrough</dt><dd>Presence of Mo-99 in Tc-99m eluate. NRC limit: ≤0.15 μCi Mo-99 per mCi Tc-99m at time of administration.</dd></div>
+          <div class="glossary-card"><dt>Aluminum Breakthrough</dt><dd>Presence of Al³+ ions in Tc-99m eluate from the alumina column. USP limit: ≤10 μg/mL.</dd></div>
+          <div class="glossary-card"><dt>Radiochemical Purity (RCP)</dt><dd>Percentage of total radioactivity present in the desired chemical form. Required ≥95% for most Tc-99m RPs.</dd></div>
+          <div class="glossary-card"><dt>Radionuclidic Purity</dt><dd>Percentage of total radioactivity that is the desired radionuclide.</dd></div>
+          <div class="glossary-card"><dt>Chemical Purity</dt><dd>Freedom from non-radioactive chemical contaminants that could affect biodistribution or cause toxicity.</dd></div>
+          <div class="glossary-card"><dt>ITLC</dt><dd>Instant Thin Layer Chromatography. Standard method for checking Tc-99m radiochemical purity. Uses silica gel strips and specific solvents.</dd></div>
+          <div class="glossary-card"><dt>FTM</dt><dd>Fluid Thioglycollate Medium. Sterility test for aerobic and anaerobic bacteria; incubated 14 days at 30–35°C.</dd></div>
+          <div class="glossary-card"><dt>SCD / TSB</dt><dd>Soybean Casein Digest (Tryptic Soy Broth). Sterility test for fungi and aerobic bacteria; incubated 14 days at 20–25°C.</dd></div>
+          <div class="glossary-card"><dt>LAL Test</dt><dd>Limulus Amebocyte Lysate test. Pyrogenicity test using horseshoe crab blood extract. Detects gram-negative bacterial endotoxins. Preferred over Rabbit test.</dd></div>
+          <div class="glossary-card"><dt>LD50/60</dt><dd>Lethal dose that kills 50% of a test population within 60 days. Used to assess toxicity of substances.</dd></div>
+          <div class="glossary-card"><dt>Chelation</dt><dd>A ligand with multiple donor atoms forms a stable ring structure around a central metal ion. Used to attach Tc-99m to pharmaceutical carriers.</dd></div>
+          <div class="glossary-card"><dt>Lyophilization</dt><dd>Freeze-drying process used to prepare stable RP kits. Removes water while preserving the pharmaceutical and reducing agents.</dd></div>
+          <div class="glossary-card"><dt>Cyclotron</dt><dd>Particle accelerator that uses alternating electric and magnetic fields to accelerate charged particles in a spiral path, then bombards a target to produce radionuclides.</dd></div>
+          <div class="glossary-card"><dt>Fission</dt><dd>Splitting of a heavy nucleus (e.g., ²³⁵U) into two smaller fragments plus 2–3 neutrons and energy. Produces neutron-rich, NCA radionuclides.</dd></div>
+          <div class="glossary-card"><dt>Neutron Activation</dt><dd>Bombardment of a stable target with thermal neutrons in a reactor to produce a radioactive isotope of the same element. Results in carrier-added product.</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div style="height:120px;flex-shrink:0;"></div>
+  </main>
+</div>
+
+<script>
+  var QUIZ_BANK = [
+    // Section I & II
+    { section: "s1", q: "The Atomic Number (Z#) of an element represents:", a: 0, choices: ["The number of protons in the nucleus", "The number of neutrons in the nucleus", "The total number of nucleons", "The number of electrons in the outermost shell"] },
+    { section: "s1", q: "The Mass Number (A#) of an atom represents:", a: 2, choices: ["Number of protons only", "Number of neutrons only", "Total number of protons and neutrons (nucleons)", "Number of electrons"] },
+    { section: "s1", q: "Two nuclides that share the same Z# but different A# are called:", a: 1, choices: ["Isobars", "Isotopes", "Isotones", "Isomers"] },
+    { section: "s1", q: "Two nuclides with the same A# but different Z# are called:", a: 0, choices: ["Isobars", "Isotopes", "Isotones", "Isomers"] },
+    { section: "s1", q: "⁹⁹Tc and ⁹⁹ᵐTc are examples of:", a: 3, choices: ["Isotopes", "Isobars", "Isotones", "Isomers"] },
+    { section: "s1", q: "A characteristic X-ray is emitted from:", a: 1, choices: ["The nucleus after gamma decay", "An electron shell, when a vacancy is filled by an outer electron", "The nucleus during fission", "A positron annihilation event"] },
+    { section: "s1", q: "Internal Conversion (IC) results in the emission of:", a: 2, choices: ["A gamma photon from the nucleus", "An alpha particle", "A conversion electron from an inner orbital shell", "A positron"] },
+    { section: "s1", q: "An Auger electron is emitted when:", a: 0, choices: ["Characteristic X-ray energy is transferred to another orbital electron, ejecting it", "A nucleus undergoes beta decay", "A positron annihilates with an electron", "An alpha particle escapes the nucleus"] },
+    { section: "s2", q: "Isomeric Transition (IT) results in:", a: 1, choices: ["A change in Z# and A#", "Release of energy (gamma or conversion electron) with no change in Z# or A#", "Emission of an alpha particle", "Fission of the nucleus"] },
+    { section: "s2", q: "⁹⁹ᵐTc has a physical half-life of:", a: 2, choices: ["66 hours", "13.2 hours", "6 hours", "110 minutes"] },
+    { section: "s3", q: "Beta minus (β⁻) decay occurs in nuclides that are:", a: 0, choices: ["Neutron-rich (high N/Z ratio)", "Proton-rich (low N/Z ratio)", "Have equal protons and neutrons", "Have too many electrons"] },
+    { section: "s3", q: "Positron (β+) decay requires a minimum energy difference of:", a: 2, choices: ["0.511 MeV", "0.140 MeV", "1.022 MeV", "2.224 MeV"] },
+    { section: "s3", q: "In Electron Capture (EC), which shell has the highest probability of losing an electron?", a: 1, choices: ["K shell", "L shell", "M shell", "N shell"] },
+    { section: "s3", q: "Alpha decay changes the atomic number by:", a: 3, choices: ["+1", "+2", "−1", "−2"] },
+    { section: "s3", q: "Which decay mode produces two 511 keV photons 180° apart?", a: 1, choices: ["Alpha decay", "Positron annihilation", "Isomeric Transition", "Beta minus decay"] },
+    { section: "s3", q: "Fission of ²³⁵U produces fission fragments that are:", a: 0, choices: ["Neutron-rich and decay by beta minus", "Proton-rich and decay by positron", "Stable immediately", "Alpha emitters"] },
+    { section: "s4", q: "The Effective Half-Life (T_eff) formula is:", a: 2, choices: ["T_p + T_b", "T_p − T_b", "(T_p × T_b) / (T_p + T_b)", "(T_p + T_b) / 2"] },
+    { section: "s4", q: "The effective half-life is always:", a: 1, choices: ["Longer than either physical or biological half-life", "Shorter than either physical or biological half-life", "Equal to the physical half-life", "Equal to the biological half-life"] },
+    { section: "s4", q: "⁹⁹Mo has a physical half-life of:", a: 0, choices: ["66 hours", "6 hours", "8.04 days", "78 hours"] },
+    { section: "s5", q: "No-Carrier-Added (NCA) means:", a: 2, choices: ["The product is entirely carrier-free", "No radionuclides are present in the product", "No stable isotope of the radionuclide was intentionally added during production", "The product has been tested for all impurities"] },
+    { section: "s5", q: "Fission-produced Mo-99 results in a NCA product because:", a: 1, choices: ["Mo-99 is the same element as uranium", "Mo-99 is a different element from the uranium target — separation gives pure Mo", "Mo-99 is naturally carrier-free", "No neutrons are involved in fission"] },
+    { section: "s5", q: "Neutron activation produces a carrier-added product because:", a: 0, choices: ["The radioactive and stable isotopes are the same element and cannot be chemically separated", "The reactor adds stable carrier intentionally", "Neutrons always add extra mass", "The product decays back to the original stable isotope"] },
+    { section: "s6", q: "Which radionuclide production method results in proton-rich products that decay by positron or EC?", a: 2, choices: ["Nuclear reactor fission", "Neutron activation", "Cyclotron", "Spontaneous fission"] },
+    { section: "s6", q: "¹⁸F-FDG for PET scanning is produced by:", a: 1, choices: ["Neutron activation in a reactor", "Cyclotron bombardment of ¹⁸O-enriched water", "Fission of uranium", "Generator elution"] },
+    // Section III
+    { section: "s7", q: "In a Mo-99/Tc-99m generator, the Tc-99m elutes off the alumina column as:", a: 0, choices: ["Pertechnetate (TcO₄⁻)", "Technetium metal", "Stannous technetium", "Technetium sulfur colloid"] },
+    { section: "s7", q: "The NRC limit for Mo-99 breakthrough in a Tc-99m elution is:", a: 2, choices: ["≤1.0 μCi Mo/mCi Tc", "≤0.5 μCi Mo/mCi Tc", "≤0.15 μCi Mo/mCi Tc", "≤0.01 μCi Mo/mCi Tc"] },
+    { section: "s7", q: "The aluminum (Al³+) breakthrough limit per USP is:", a: 1, choices: ["≤5 μg/mL", "≤10 μg/mL", "≤25 μg/mL", "≤50 μg/mL"] },
+    { section: "s7", q: "Mo-99 breakthrough is tested using:", a: 0, choices: ["A lead shield (pot) in the dose calibrator — Mo-99 photons penetrate, Tc-99m photons are absorbed", "ITLC chromatography strips", "pH paper", "Colorimetric ATA strips"] },
+    { section: "s7", q: "In a wet-column Mo/Tc generator, which statement about elution is correct?", a: 2, choices: ["Hot saline dissolves Mo-99 off the column", "The evacuated vial pushes saline through the column", "Negative pressure from the evacuated vial draws saline through, washing Tc-99m off while Mo-99 stays bound", "Mo-99 and Tc-99m both elute together and are separated afterward"] },
+    { section: "s8", q: "In transient equilibrium (Mo-99/Tc-99m), the daughter activity at equilibrium is:", a: 1, choices: ["Less than parent activity", "Greater than parent activity", "Equal to parent activity", "Zero"] },
+    { section: "s8", q: "Secular equilibrium occurs when:", a: 0, choices: ["The parent T½ is vastly longer than the daughter T½ (thousands of times or more)", "The parent and daughter T½ are approximately equal", "The daughter T½ is longer than the parent", "The parent and daughter are the same element"] },
+    { section: "s9", q: "Free Tc-99m (unbound pertechnetate) will localize in:", a: 2, choices: ["Liver and spleen", "Kidneys and bladder", "Thyroid, stomach, and salivary glands", "Bone marrow"] },
+    { section: "s9", q: "The most common reducing agent used in Tc-99m radiopharmaceutical kits is:", a: 0, choices: ["Stannous chloride (SnCl₂)", "Ascorbic acid", "Gentisic acid", "Hydrogen peroxide"] },
+    { section: "s9", q: "Tc-99m from the generator exits as Tc⁷+ (pertechnetate). For most kit labeling, it must be:", a: 1, choices: ["Oxidized further to Tc⁸+", "Reduced to a lower oxidation state (Tc⁴+ or Tc⁵+)", "Heated to 100°C", "Combined with iodine"] },
+    // Section IV
+    { section: "s10", q: "Radiochemical purity (RCP) refers to:", a: 2, choices: ["Absence of chemical contaminants like Al³+", "Absence of unwanted radionuclides like Mo-99", "Percentage of total radioactivity in the desired chemical form", "Physical clarity of the solution"] },
+    { section: "s10", q: "ITLC is used primarily to measure:", a: 1, choices: ["Radionuclidic purity (Mo-99 breakthrough)", "Radiochemical purity of Tc-99m radiopharmaceuticals", "pH of the RP solution", "Sterility of the RP kit"] },
+    { section: "s10", q: "The minimum acceptable radiochemical purity for most Tc-99m radiopharmaceuticals is:", a: 2, choices: ["85%", "90%", "95%", "99%"] },
+    { section: "s11", q: "The two acceptable sterilization methods for radiopharmaceuticals are:", a: 0, choices: ["Autoclave (moist heat) and 0.22 μm membrane filtration", "UV irradiation and chemical sterilization", "Boiling water and refrigeration", "Ethylene oxide gas and dry heat"] },
+    { section: "s11", q: "FTM (Fluid Thioglycollate Medium) is used to test for:", a: 1, choices: ["Fungi and molds only", "Aerobic and anaerobic bacteria", "Viral contamination", "Chemical impurities"] },
+    { section: "s11", q: "The LAL (Limulus Amebocyte Lysate) test detects:", a: 0, choices: ["Gram-negative bacterial endotoxins (pyrogens)", "Gram-positive bacteria only", "Fungal contamination", "Radiochemical impurities"] },
+    { section: "s11", q: "LD50/60 is defined as:", a: 2, choices: ["The dose that kills the first 50 animals within 60 hours", "The dose that kills 50 animals in a 60-animal study", "The lethal dose that kills 50% of a test population within 60 days", "The dose that causes symptoms in 50% of subjects after 60 days"] },
+    { section: "s12", q: "In Tc-99m kit labeling, chelation refers to:", a: 1, choices: ["Reduction of Tc⁷+ using stannous chloride", "A ligand with multiple donor atoms forming a ring structure around the Tc metal ion", "Isotopic substitution of Tc for a stable element", "The autoclave sterilization of the kit vial"] },
+    { section: "s12", q: "Which of the following is NOT a recognized radiolabeling method?", a: 3, choices: ["Isotopic labeling", "Non-isotopic labeling", "Biosynthetic labeling", "Electrostatic labeling"] },
+    { section: "s12", q: "Which factor affecting radiolabeling efficiency involves avoiding oxygen exposure?", a: 2, choices: ["Temperature", "pH", "Presence of oxidizing agents (O₂ can re-oxidize reduced Tc)", "Incubation time"] },
+    { section: "s12", q: "The reducing agent in a lyophilized RP kit is primarily:", a: 0, choices: ["Stannous chloride (SnCl₂)", "Ascorbic acid", "Gentisic acid", "Sodium pertechnetate"] }
+  ];
+
+  // ── Quiz Logic ───────────────────────────────────────────────────────────
+  var LS_SCORES = 'radQuizScores16';
+  var LS_STATS  = 'radQuizSectionStats16';
+
+  function shuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function loadAvg() {
+    try { var sc = JSON.parse(localStorage.getItem(LS_SCORES) || '[]'); if (sc.length) { document.getElementById('quizAvg').textContent = 'Avg: ' + Math.round(sc.reduce(function(a,b){return a+b;},0)/sc.length) + '%'; } } catch(e) {}
+  }
+  function saveScore(pct) {
+    try { var sc = JSON.parse(localStorage.getItem(LS_SCORES) || '[]'); sc.push(pct); if (sc.length > 20) sc = sc.slice(-20); localStorage.setItem(LS_SCORES, JSON.stringify(sc)); loadAvg(); } catch(e) {}
+  }
+  function saveStats(missed) {
+    try {
+      var st = JSON.parse(localStorage.getItem(LS_STATS) || '{}');
+      missed.forEach(function(sid) { st[sid] = (st[sid] || 0) + 1; });
+      localStorage.setItem(LS_STATS, JSON.stringify(st));
+    } catch(e) {}
+  }
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(LS_STATS) || '{}'); } catch(e) { return {}; }
+  }
+
+  var currentQuiz = [];
+  function renderQuiz() {
+    currentQuiz = shuffle(QUIZ_BANK).slice(0, 10);
+    var html = '<div class="quiz-progress">Question <span id="qNum">1</span> of 10</div>'
+      + '<div class="quiz-progress-bar"><div class="quiz-progress-bar-fill" id="qBar" style="width:10%"></div></div>';
+    currentQuiz.forEach(function(item, idx) {
+      var shuffled = shuffle(item.choices);
+      var correctText = item.choices[item.a];
+      html += '<div class="quiz-q" id="qq' + idx + '">'
+        + '<div class="quiz-q-text">' + (idx+1) + '. ' + item.q + '</div>'
+        + '<div class="quiz-choices">';
+      shuffled.forEach(function(c) {
+        html += '<label class="quiz-choice"><input type="radio" name="q' + idx + '" value="' + c.replace(/"/g,'&quot;') + '"' + (c === correctText ? ' data-correct="1"' : '') + '> ' + c + '</label>';
+      });
+      html += '</div></div>';
+    });
+    html += '<div class="quiz-actions"><button class="quiz-submit-btn" id="quizSubmitBtn">Submit Quiz</button></div>';
+    document.getElementById('quizBody').innerHTML = html;
+
+    document.querySelectorAll('.quiz-choice input').forEach(function(inp) {
+      inp.addEventListener('change', function() {
+        var idx = parseInt(this.name.replace('q',''));
+        document.getElementById('qNum').textContent = Math.min(idx + 2, 10);
+        document.getElementById('qBar').style.width = (Math.min(idx + 2, 10) * 10) + '%';
+      });
+    });
+    document.getElementById('quizSubmitBtn').addEventListener('click', gradeQuiz);
+  }
+
+  function gradeQuiz() {
+    var correct = 0; var missed = [];
+    currentQuiz.forEach(function(item, idx) {
+      var chosen = document.querySelector('input[name="q' + idx + '"]:checked');
+      var allChoices = document.querySelectorAll('#qq' + idx + ' .quiz-choice');
+      allChoices.forEach(function(lbl) { lbl.classList.add('locked'); });
+      var correctText = item.choices[item.a];
+      var isCorrect = chosen && chosen.getAttribute('data-correct') === '1';
+      if (isCorrect) { correct++; chosen.closest('.quiz-choice').classList.add('correct'); }
+      else {
+        missed.push(item.section);
+        if (chosen) chosen.closest('.quiz-choice').classList.add('incorrect');
+        allChoices.forEach(function(lbl) {
+          var inp = lbl.querySelector('input');
+          if (inp && inp.getAttribute('data-correct') === '1') lbl.classList.add('reveal-correct');
+        });
+      }
+      var fb = document.createElement('div');
+      fb.className = 'quiz-feedback ' + (isCorrect ? 'ok' : 'bad');
+      fb.textContent = isCorrect ? '✓ Correct' : '✗ ' + (chosen ? 'Incorrect. ' : 'No answer. ') + 'Answer: ' + correctText;
+      document.querySelector('#qq' + idx + ' .quiz-choices').after(fb);
+    });
+    var pct = Math.round(correct / 10 * 100);
+    saveScore(pct); saveStats(missed);
+    var msg = pct === 100 ? 'Perfect score!' : pct >= 80 ? 'Great work!' : pct >= 60 ? 'Keep studying!' : 'Review the flagged sections.';
+    var resultDiv = document.createElement('div');
+    resultDiv.className = 'quiz-result';
+    resultDiv.innerHTML = '<div class="quiz-score-ring">' + correct + '/10</div><p>' + pct + '% — ' + msg + '</p><button class="quiz-retry-btn" id="retryBtn">Try Another Quiz</button>';
+    document.getElementById('quizBody').appendChild(resultDiv);
+    document.getElementById('quizSubmitBtn').remove();
+    document.getElementById('retryBtn').addEventListener('click', renderQuiz);
+  }
+
+  document.getElementById('quizBtn').addEventListener('click', function() {
+    document.getElementById('quizOverlay').classList.add('open');
+    renderQuiz();
+  });
+  document.getElementById('quizStartBtn').addEventListener('click', function() {
+    document.getElementById('quizOverlay').classList.add('open');
+    renderQuiz();
+  });
+  document.getElementById('quizClose').addEventListener('click', function() { document.getElementById('quizOverlay').classList.remove('open'); });
+  document.getElementById('quizOverlay').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+
+  loadAvg();
+
+  // ── Study Highlights ─────────────────────────────────────────────────────
+  var highlightsOn = false;
+  document.getElementById('highlightToggle').addEventListener('click', function() {
+    highlightsOn = !highlightsOn;
+    this.classList.toggle('active', highlightsOn);
+    applyHighlights();
+  });
+  function applyHighlights() {
+    var st = loadStats();
+    var allSections = document.querySelectorAll('.section');
+    allSections.forEach(function(sec) {
+      sec.classList.remove('study-warn','study-crit');
+      var tocLink = document.querySelector('nav#toc a[data-target="' + sec.id + '"]');
+      if (tocLink) tocLink.classList.remove('study-warn','study-crit');
+    });
+    if (!highlightsOn) return;
+    var totals = {};
+    QUIZ_BANK.forEach(function(q) { totals[q.section] = (totals[q.section] || 0) + 1; });
+    Object.keys(st).forEach(function(sid) {
+      var misses = st[sid]; var total = totals[sid] || 1;
+      var pct = Math.round((1 - misses / Math.max(misses, total)) * 100);
+      var sec = document.getElementById(sid);
+      var tocLink = document.querySelector('nav#toc a[data-target="' + sid + '"]');
+      if (pct < 50) {
+        if (sec) sec.classList.add('study-crit');
+        if (tocLink) tocLink.classList.add('study-crit');
+      } else if (pct <= 85) {
+        if (sec) sec.classList.add('study-warn');
+        if (tocLink) tocLink.classList.add('study-warn');
+      }
+    });
+  }
+
+  // ── TOC Scroll & Active ───────────────────────────────────────────────────
+  var mainEl16 = document.getElementById('mainContent');
+  var sectionEls = Array.from(document.querySelectorAll('.section'));
+  var tocLinks = Array.from(document.querySelectorAll('nav#toc a[data-target]'));
+
+  function updateTocActive16() {
+    var mainRect = mainEl16.getBoundingClientRect();
+    var best = null, bestTop = -Infinity;
+    sectionEls.forEach(function(s) {
+      var top = s.getBoundingClientRect().top - mainRect.top;
+      if (top <= 40 && top > bestTop) { bestTop = top; best = s.id; }
+    });
+    if (!best && sectionEls.length) best = sectionEls[0].id;
+    tocLinks.forEach(function(a) {
+      a.classList.toggle('active', a.dataset.target === best);
+    });
+  }
+  mainEl16.addEventListener('scroll', updateTocActive16);
+  updateTocActive16();
+
+  tocLinks.forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      var t = document.getElementById(a.dataset.target);
+      if (!t) return;
+      mainEl16.scrollTop += t.getBoundingClientRect().top - mainEl16.getBoundingClientRect().top;
+      updateTocActive16();
+    });
+  });
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  var searchInput = document.getElementById('searchInput');
+  var clearBtn = document.getElementById('clearBtn');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var searchCount = document.getElementById('searchCount');
+  var noResults = document.getElementById('noResults');
+  var hlIdx = 0; var hlMarks = [];
+
+  function setNavActive(on) {
+    prevBtn.classList.toggle('inactive', !on);
+    nextBtn.classList.toggle('inactive', !on);
+    if (!on) searchCount.innerHTML = '\u2014 / \u2014';
+  }
+  function clearHighlights() {
+    mainEl16.querySelectorAll('mark.hl').forEach(function(m) {
+      var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+    hlMarks = []; hlIdx = 0;
+  }
+  function doSearch(term) {
+    clearHighlights();
+    noResults.style.display = 'none';
+    if (!term) { setNavActive(false); return; }
+    var re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    var walker = document.createTreeWalker(mainEl16, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(n) {
+        var p = n.parentNode;
+        while (p && p !== mainEl16) { if (p.tagName === 'MARK' || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return NodeFilter.FILTER_REJECT; p = p.parentNode; }
+        return re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    }, false);
+    var nodes = []; var n; re.lastIndex = 0;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(textNode) {
+      re.lastIndex = 0;
+      var frag = document.createDocumentFragment(); var last = 0; var m;
+      while ((m = re.exec(textNode.nodeValue)) !== null) {
+        frag.appendChild(document.createTextNode(textNode.nodeValue.slice(last, m.index)));
+        var mark = document.createElement('mark'); mark.className = 'hl'; mark.textContent = m[0]; frag.appendChild(mark);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(textNode.nodeValue.slice(last)));
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
+    hlMarks = Array.from(mainEl16.querySelectorAll('mark.hl'));
+    if (!hlMarks.length) { noResults.style.display = 'block'; setNavActive(false); searchCount.textContent = '0 found'; return; }
+    setNavActive(true); hlIdx = 0; gotoMark(0);
+  }
+  function gotoMark(i) {
+    hlMarks.forEach(function(m) { m.classList.remove('current'); });
+    if (!hlMarks.length) return;
+    hlIdx = (i + hlMarks.length) % hlMarks.length;
+    hlMarks[hlIdx].classList.add('current');
+    hlMarks[hlIdx].scrollIntoView({ block: 'center' });
+    searchCount.textContent = (hlIdx + 1) + ' / ' + hlMarks.length;
+  }
+  var debounce; searchInput.addEventListener('input', function() {
+    clearBtn.style.display = this.value ? 'block' : 'none';
+    clearTimeout(debounce); var v = this.value;
+    debounce = setTimeout(function() { doSearch(v); }, 260);
+  });
+  clearBtn.addEventListener('click', function() { searchInput.value = ''; clearBtn.style.display = 'none'; clearHighlights(); noResults.style.display = 'none'; setNavActive(false); searchInput.focus(); });
+  prevBtn.addEventListener('click', function() { gotoMark(hlIdx - 1); });
+  nextBtn.addEventListener('click', function() { gotoMark(hlIdx + 1); });
+</script>
+</body>
+</html>

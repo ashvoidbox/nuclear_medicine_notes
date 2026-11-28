@@ -143,6 +143,7 @@
       font-size: 0.95rem; font-weight: 700; color: #1f2328;
       text-decoration: none; display: block; margin: 14px 0 4px; line-height: 1.4;
     }
+    .problem-answer-label { font-size: 0.8rem; font-style: italic; color: #9ca3af; }
   </style>
 </head>
 <body>
@@ -788,8 +789,18 @@
 </td>
 </tr>
 </table>
-<p><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Click For Answer</span></p>
-<p>Let's move on now to Decay Calculations</p>
+<div class="callout">
+  <strong>Solution:</strong>
+  <ul style="margin-top:6px">
+    <li>Step 1 — Mean: (10,010 + 9,990 + 10,100 + 9,950 + 10,000 + 10,500 + 9,995 + 10,005 + 9,900 + 10,001) / 10 = <strong>10,045</strong></li>
+    <li>Step 2 — Deviations from mean: −35, −55, +55, −44, −95, −45, +455, −50, −40, −145</li>
+    <li>Step 3 — Squared deviations: 1,225 · 3,025 · 3,025 · 1,936 · 9,025 · 2,025 · 207,025 · 2,500 · 1,600 · 21,025</li>
+    <li>Step 4 — Sum of squares: <strong>252,411</strong></li>
+    <li>Step 5 — Divide by (n−1) = 9: 252,411 / 9 = <strong>28,046</strong></li>
+    <li>Step 6 — σ = √28,046 = <strong>167 counts</strong></li>
+  </ul>
+  <p style="margin-top:6px">Your gamma camera counts average 167 counts away from the mean — this is your standard deviation.</p>
+</div>
       </div>
     </div>
 
@@ -996,14 +1007,14 @@
 
 <p>Let's try a couple Decay Rate problems on your own</p>
 <ol>
-<li>Source of Mo-99 contains 8.9 X 10<sup>14</sup> nuclei. Find DR (in min<sup>-1</sup>) and activity(Ci).</li>
+<li>Source of Mo-99 contains 8.9 × 10<sup>14</sup> nuclei. Find DR (in min<sup>-1</sup>) and activity (Ci).</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> λ = 0.693 / (67 hr × 60 min/hr) = 1.72 × 10<sup>−4</sup> min<sup>−1</sup> · DR = (1.72 × 10<sup>−4</sup>)(8.9 × 10<sup>14</sup>) = 1.53 × 10<sup>11</sup> dpm · Activity = 1.53 × 10<sup>11</sup> / 2.22 × 10<sup>9</sup> = <strong>68.9 mCi = 0.0689 Ci</strong></li>
 </ul>
 
-<li>Source of Cs-137 contains 8.9 X 10<sup>14</sup> nuclei. Find decay rate (dpm) and activity (uCi).</li>
+<li>Source of Cs-137 contains 8.9 × 10<sup>14</sup> nuclei. Find decay rate (dpm) and activity (µCi).</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> λ = 0.693 / (30 yr × 365 d × 24 hr × 60 min) = 4.37 × 10<sup>−8</sup> min<sup>−1</sup> · DR = (4.37 × 10<sup>−8</sup>)(8.9 × 10<sup>14</sup>) = 3.89 × 10<sup>7</sup> dpm · Activity = 3.89 × 10<sup>7</sup> / 2.22 × 10<sup>9</sup> = 0.0175 mCi = <strong>17.5 µCi</strong></li>
 </ul>
 
 </ol>
@@ -1023,7 +1034,6 @@
 
 </ul>
 <p>We can also find the number of Nuclei from activity</p>
-<p>&nbsp;&nbsp;</p>
       </div>
     </div>
 
@@ -1101,16 +1111,15 @@
 <ol>
 <li>Find the DF for I-123 for t = 3 days.</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> T<sub>½</sub> = 13.2 hr · λ = 0.693/13.2 = 0.05250 hr<sup>−1</sup> · DF = e<sup>−(0.05250)(72 hr)</sup> = e<sup>−3.78</sup> = <strong>0.023</strong> — only about 2.3% of I-123 remains after 3 days.</li>
 </ul>
 
-<li>Find the DF for Tc-99m after 24 hours of decaying. Answer</li>
+<li>Find the DF for Tc-99m after 24 hours of decaying.</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> λ = 0.693/6 = 0.1155 hr<sup>−1</sup> · DF = e<sup>−(0.1155)(24)</sup> = e<sup>−2.772</sup> = <strong>0.063</strong> — only about 6.3% of Tc-99m remains after 24 hours.</li>
 </ul>
 
 </ol>
-<p>Now, what if you know the decay factor for a radionuclide...</p>
       </div>
     </div>
 
@@ -1154,9 +1163,15 @@
 <li>C) 30 minutes</li>
 <li>D) 12 hours</li>
 </ul>
-<p><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answers</span></p>
-<p>So, what is this decay equation...</p>
-<p style="text-align:center"></p>
+<div class="callout" style="margin-top:8px">
+  <strong>Answers</strong> (using 1-hr DF of 0.8909 for <sup>99m</sup>Tc):
+  <ul style="margin-top:6px">
+    <li><strong>A) 3 hours:</strong> 25 × 0.8909<sup>3</sup> = 25 × 0.7079 = <strong>17.7 mCi</strong></li>
+    <li><strong>B) 6 hours (1 T<sub>½</sub>):</strong> 25 × 0.8909<sup>6</sup> = 25 × 0.5011 = <strong>12.5 mCi</strong></li>
+    <li><strong>C) 30 minutes:</strong> 25 × 0.8909<sup>0.5</sup> = 25 × 0.9439 = <strong>23.6 mCi</strong></li>
+    <li><strong>D) 12 hours (2 T<sub>½</sub>):</strong> 25 × 0.8909<sup>12</sup> = 25 × 0.2511 = <strong>6.3 mCi</strong></li>
+  </ul>
+</div>
       </div>
     </div>
 
@@ -1201,22 +1216,21 @@
 </ol>
 
 </ul>
-<p>10 mCi</p>
 <p>Decay equation Problems:</p>
 <ol>
 <li>If you have 5 mCi of Xe-133. How much do you have left after 27 hours?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> T<sub>½</sub>(Xe-133) = 5.25 days = 126 hr · λ = 0.693/126 = 0.00550 hr<sup>−1</sup> · DF = e<sup>−(0.00550)(27)</sup> = 0.862 · A = 5 × 0.862 = <strong>4.3 mCi</strong></li>
 </ul>
 
 <li>If you have a vial of Ga-67 that contains 10 mCi. How much activity do you have left after 24 hours?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> T<sub>½</sub>(Ga-67) = 78.3 hr · λ = 0.693/78.3 = 0.00885 hr<sup>−1</sup> · DF = e<sup>−(0.00885)(24)</sup> = 0.809 · A = 10 × 0.809 = <strong>8.1 mCi</strong></li>
 </ul>
 
-<li>Your 99Mo/99mTc contains 2 Ci of 99Mo on arrival Saturday. How much activity remains when you elute the generator 48 hours later on Monday Morning?</li>
+<li>Your <sup>99</sup>Mo/<sup>99m</sup>Tc contains 2 Ci of <sup>99</sup>Mo on arrival Saturday. How much activity remains when you elute the generator 48 hours later on Monday morning?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> T<sub>½</sub>(<sup>99</sup>Mo) = 66 hr · λ = 0.693/66 = 0.01050 hr<sup>−1</sup> · DF = e<sup>−(0.01050)(48)</sup> = 0.604 · A = 2 × 0.604 = <strong>1.2 Ci</strong></li>
 </ul>
 
 </ol>
@@ -1267,21 +1281,20 @@
 <ol>
 <li>You have a unit dose of <sup>99m</sup>Tc-HDP which contains 30 mCi at 8am. How much activity will you have left for a 10:00am injection?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> t = 2 hr · Common sense: 2 hr &lt; 1 T<sub>½</sub>, expect slightly less than 30 mCi · A = 30 × e<sup>−(0.1155)(2)</sup> = 30 × 0.794 = <strong>23.8 mCi</strong></li>
 </ul>
 
 <li>60 mCi of Tl-201 arrived in your department Friday at 1800. How much activity is left at 0600 Monday morning?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> t = 60 hr · T<sub>½</sub>(Tl-201) = 73.1 hr · Common sense: a little under 1 T<sub>½</sub>, expect slightly more than 30 mCi · λ = 0.693/73.1 = 0.00948 hr<sup>−1</sup> · A = 60 × e<sup>−(0.00948)(60)</sup> = 60 × 0.566 = <strong>34.0 mCi</strong></li>
 </ul>
 
 <li>You are using a 200 mCi Cs-137 source that was assayed in 1999 to Calibrate your Dose Calibrator. How much activity is left in 2003?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> t = 4 yr · T<sub>½</sub>(Cs-137) = 30 yr · Common sense: only 4/30 of a T<sub>½</sub>, expect very little decay · λ = 0.693/30 = 0.0231 yr<sup>−1</sup> · A = 200 × e<sup>−(0.0231)(4)</sup> = 200 × 0.912 = <strong>182.3 mCi</strong></li>
 </ul>
 
 </ol>
-<p>Decay can occur before time 0 or after time 0</p>
       </div>
     </div>
 
@@ -1346,7 +1359,6 @@
 
 </ul>
 
-<p>So, what is the Pre-decay factor...</p>
 <ul>
 <li>First look at the Post DF again - e<sup>-&#955;t</sup></li>
 <li>Now look at the Pre DF - e<sup>&#955;t</sup></li>
@@ -1388,7 +1400,6 @@
 
 </ul>
 
-<p>There's more common sense stuff with Pre-Decay Factor....</p>
 <ul>
 <li>How can you check yourself with Pre-Decay</li>
 <ul>
@@ -1430,21 +1441,20 @@
 <ol>
 <li>A <sup>99</sup>Mo/<sup>99m</sup>Tc arrives at 1500 on Saturday. It's calibrated at 400 mCi at noon the following Monday. What's the activity on Arrival?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> Pre-decaying for 45 hr (Sat 1500 → Mon 1200) · T<sub>½</sub>(<sup>99</sup>Mo) = 66 hr · λ = 0.693/66 = 0.01050 hr<sup>−1</sup> · Pre-DF = e<sup>+(0.01050)(45)</sup> = 1.604 · A<sub>0</sub> = 400 × 1.604 = <strong>642 mCi on arrival</strong></li>
 </ul>
 
 <li>A 20 mCi unit dose of <sup>99m</sup>Tc-HDP is needed at 1100 hours for a bone dose injection. The dose is being prepared at 0700. How many mCi must be placed in the syringe?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> Pre-decaying for 4 hr · λ = 0.693/6 = 0.1155 hr<sup>−1</sup> · Pre-DF = e<sup>+(0.1155)(4)</sup> = 1.587 · A<sub>0</sub> = 20 × 1.587 = <strong>31.7 mCi must be placed in the syringe</strong></li>
 </ul>
 
-<li><sup>123</sup>I capsules are prepared 24 hours prior to the calibration time. How many mCi are required to provide 200 mCi at calibration time.</li>
+<li><sup>123</sup>I capsules are prepared 24 hours prior to the calibration time. How many mCi are required to provide 200 mCi at calibration time?</li>
 <ul>
-<li><span class="problem-answer-btn">', BELOW, RIGHT, BORDER, 1, BGCOLOR, '#2C71FF', FGCOLOR, '#ffffff', WIDTH, 200, TEXTSIZE, 2, TEXTCOLOR, '#000000', CAPCOLOR, '#FFFFFF');" onmouseout="nd(0);" onblur="nd(0);">Answer</span></li>
+<li class="callout" style="list-style:none;margin-top:4px"><strong>Answer:</strong> Pre-decaying for 24 hr · T<sub>½</sub>(<sup>123</sup>I) = 13.2 hr · λ = 0.693/13.2 = 0.05250 hr<sup>−1</sup> · Pre-DF = e<sup>+(0.05250)(24)</sup> = 3.525 · A<sub>0</sub> = 200 × 3.525 = <strong>705 mCi must be prepared</strong></li>
 </ul>
 
 </ol>
-<p>You can also Decay RN by Decay Charts...</p>
       </div>
     </div>
 
@@ -1917,7 +1927,6 @@
 </ol>
 
 </ul>
-<p>Let's move on to how long it takes to decay</p>
       </div>
     </div>
 
@@ -1927,7 +1936,6 @@
         <h2>Concentration</h2>
       </div>
       <div class="section-body sc-content">
-<p>Concentration</p>
 <ul>
 <li>We've talked a little about concentration already but let's review and see what else can be done:</li>
 <ul>
@@ -1995,18 +2003,14 @@
 <p>Specific Concentration Problems:</p>
 <p>1. Your Monday elution from a <sup>99</sup>Mo/<sup>99m</sup>Tc generator produced 1354 mCi in a 20 ml vial. What is the concentration of your elution?</p>
 <ul>
-<li></li>
 </ul>
 <p>2. A unit dose of <sup>99m</sup>Tc-HDP contains 35 mCi at 0600 when it is assayed in your department. Will you still have enough activity at 1100 to do a bone scan injection?</p>
 <ul>
-<li></li>
 </ul>
 <p>3. A vial of <sup>18</sup>F-FDG is delivered to your department at 0620. What is your concentration at 0810 if it was assayed at 85 mCi on delivery in 5 ml?</p>
 <ul>
-<li></li>
 </ul>
 
-<p>Now we can move on to Volume....</p>
       </div>
     </div>
 
@@ -2016,7 +2020,6 @@
         <h2>Volume Calculations</h2>
       </div>
       <div class="section-body sc-content">
-<p>Volume</p>
 <p>We've talked a little about volume already but let's review and see what else can be done:</p>
 <ul>
 <li>Specific Concentration of a radiopharmaceutical is the activity per unit volume</li>
@@ -2094,17 +2097,14 @@
 <ol>
 <li>A 20 mCi dose of Na<sup>99m</sup>TcO<sub>4</sub> is needed for a Thyroid Scan. Your elution contains 854 mCi in a volume of 20 ml.What volume is needed to be drawn up?</li>
 <ul>
-<li></li>
 </ul>
 
 <li>A <sup>67</sup>Ga-Citrate vial contains 20 mCi in 10 ml on July 22, 2003. What volume needs to be drawn on July 24, 2003 to give you 2 mCi?</li>
 <ul>
-<li></li>
 </ul>
 
 <li>You elute your generator at 0615 on Monday morning. Filling a 20 cc vial you get 1745 mCi. You get called back in for a Lung Scan. You are making up a DTPA kit at 1845. What volume needs to be drawn up to give you 30 mCi?</li>
 <ul>
-<li></li>
 </ul>
 
 </ol>
