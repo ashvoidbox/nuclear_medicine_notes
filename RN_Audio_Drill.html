@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RN Drill">
+<title>Radionuclide Audio Drill</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #0f172a;
+    color: #f1f5f9;
+    min-height: 100svh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+    padding: 14px 20px;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-left: calc(20px + env(safe-area-inset-left));
+    padding-right: calc(20px + env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; letter-spacing: 0.01em; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .group-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
+  .speed-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap { background: #1e293b; height: 4px; flex-shrink: 0; }
+  .progress-bar-fill { height: 4px; background: #3b82f6; transition: width 0.4s ease; }
+
+  /* ── Main card area ── */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+
+  .card-wrap { width: 100%; max-width: 480px; }
+
+  /* phase label */
+  .phase-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #64748b; margin-bottom: 10px; text-align: center; height: 16px; }
+
+  /* main card */
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 28px 24px; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; transition: border-color 0.3s; }
+  .card.phase-read { border-color: #3b82f6; }
+  .card.phase-recall { border-color: #f59e0b; background: #1c1a0f; }
+  .card.phase-done { border-color: #22c55e; }
+
+  .card-name { font-size: 1.6rem; font-weight: 800; color: #f1f5f9; text-align: center; line-height: 1.2; }
+  .card-group-tag { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; margin-top: 2px; }
+  .tag-spect { background: #1d4ed8; color: #bfdbfe; }
+  .tag-pet   { background: #6d28d9; color: #ddd6fe; }
+  .tag-therapy { background: #be123c; color: #fecdd3; }
+  .tag-cal   { background: #166534; color: #bbf7d0; }
+
+  .card-facts { width: 100%; margin-top: 8px; display: flex; flex-direction: column; gap: 0; }
+  .fact-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+  .fact-row:last-child { border-bottom: none; }
+  .fact-key { color: #94a3b8; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .fact-val { color: #f1f5f9; font-weight: 500; text-align: right; }
+  .fact-decay { margin-top: 10px; text-align: center; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #3b82f6; }
+
+  /* recall overlay */
+  .recall-prompt { font-size: 1rem; color: #f59e0b; font-weight: 600; text-align: center; }
+  .recall-timer { font-size: 2.4rem; font-weight: 800; color: #f59e0b; min-width: 48px; text-align: center; }
+
+  /* counter */
+  .counter { font-size: 0.82rem; color: #64748b; text-align: center; }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 0 0 12px;
+    /* iPhone home-indicator clearance */
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    /* Minimum 44×44pt Apple HIG touch target */
+    padding: 13px 26px;
+    min-height: 44px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent iOS callout on long-press */
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: #3b82f6; color: #fff; }
+  .btn-secondary { background: #334155; color: #f1f5f9; }
+  .btn-warn { background: #d97706; color: #fff; }
+  .btn:disabled { opacity: 0.35; pointer-events: none; }
+
+  /* ── Scroll list (Rosary-style running list) ── */
+  .list-panel { width: 100%; max-width: 480px; }
+  .list-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; margin-bottom: 8px; text-align: center; }
+  .rn-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+  .rn-list-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; color: #64748b; background: #1e293b; border: 1px solid #1e293b; transition: all 0.3s; }
+  .rn-list-item.current { color: #f1f5f9; background: #1d3a6e; border-color: #3b82f6; font-weight: 600; }
+  .rn-list-item.done { color: #22c55e; }
+  .rn-list-item .li-name { flex: 1; }
+  .rn-list-item .li-hl { font-size: 0.72rem; color: #475569; }
+  .rn-list-item.current .li-hl { color: #93c5fd; }
+  .rn-list-item.done .li-hl { color: #4ade80; }
+
+  /* ── Start screen ── */
+  .start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 24px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    gap: 20px;
+    text-align: center;
+  }
+  .start-screen h2 { font-size: 1.5rem; font-weight: 800; color: #f1f5f9; }
+  .start-screen p { font-size: 0.95rem; color: #94a3b8; max-width: 380px; line-height: 1.65; }
+  .start-screen .instructions { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px 20px; max-width: 400px; text-align: left; }
+  .start-screen .instructions li { font-size: 0.88rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.55; padding-left: 4px; }
+  .start-screen .instructions li strong { color: #f1f5f9; }
+
+  /* ── Finish screen ── */
+  .finish-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 80px 24px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    gap: 16px;
+    text-align: center;
+  }
+  .finish-screen h2 { font-size: 1.5rem; font-weight: 800; color: #22c55e; }
+  .finish-screen p { font-size: 0.95rem; color: #94a3b8; max-width: 360px; line-height: 1.65; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚛ Radionuclide Audio Drill</h1>
+  <div class="header-right">
+    <select class="group-select" id="groupSelect">
+      <option value="all">All Groups</option>
+      <option value="pet" selected>PET Agents Only</option>
+      <option value="spect">SPECT Agents Only</option>
+      <option value="therapy">Therapy Agents Only</option>
+      <option value="cal">Calibration Sources Only</option>
+    </select>
+    <select class="speed-select" id="speedSelect">
+      <option value="1">Normal speed</option>
+      <option value="0.85">Slower</option>
+      <option value="1.2">Faster</option>
+    </select>
+  </div>
+</header>
+
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+
+<!-- START SCREEN -->
+<div class="start-screen" id="startScreen">
+  <h2>Radionuclide Audio Drill</h2>
+  <p>Each radionuclide plays through automatically — read along, listen, then say it aloud during the recall pause.</p>
+  <div class="instructions">
+    <ul>
+      <li><strong>Read phase (blue):</strong> Facts display on screen and are read aloud. Follow along, say them with the audio.</li>
+      <li><strong>Recall phase (amber):</strong> Screen shows only the name. Facts are hidden. Say them from memory before the timer runs out.</li>
+      <li>The drill runs continuously — no stopping to pick cards. Just follow along.</li>
+      <li>Select a group above, then tap <strong>Begin Drill</strong>.</li>
+    </ul>
+  </div>
+  <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">Begin Drill</button>
+</div>
+
+<!-- DRILL SCREEN -->
+<div class="stage hidden" id="drillScreen">
+  <div class="card-wrap">
+    <div class="phase-label" id="phaseLabel"></div>
+    <div class="card" id="mainCard">
+      <div class="card-name" id="cardName"></div>
+      <span class="card-group-tag" id="cardTag"></span>
+      <div class="card-facts" id="cardFacts"></div>
+      <div class="fact-decay" id="cardDecay"></div>
+      <div class="recall-prompt hidden" id="recallPrompt">Say it from memory…</div>
+      <div class="recall-timer hidden" id="recallTimer"></div>
+    </div>
+    <div class="counter" id="counter"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-secondary" id="skipBtn">Skip →</button>
+    <button class="btn btn-warn" id="pauseBtn">Pause</button>
+    <button class="btn btn-secondary" id="stopBtn">Stop</button>
+  </div>
+
+  <div class="list-panel">
+    <div class="list-title">Running Order</div>
+    <div class="rn-list" id="rnList"></div>
+  </div>
+</div>
+
+<!-- FINISH SCREEN -->
+<div class="finish-screen hidden" id="finishScreen">
+  <h2>Drill Complete ✓</h2>
+  <p id="finishMsg"></p>
+  <button class="btn btn-primary" id="restartBtn" style="font-size:1rem; padding:14px 36px;">Run Again</button>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const RN_DATA = [
+  // PET
+  { name:"Fluorine-18",   group:"pet",     hl:"110 minutes",  energy:"511 keV", decay:"Positron",            use:"FDG — most common PET agent" },
+  { name:"Gallium-68",    group:"pet",     hl:"67.7 minutes", energy:"511 keV", decay:"Positron",            use:"Neuroendocrine tumor PET" },
+  { name:"Rubidium-82",   group:"pet",     hl:"75 seconds",   energy:"511 keV", decay:"Positron",            use:"Myocardial perfusion PET" },
+  { name:"Nitrogen-13",   group:"pet",     hl:"10 minutes",   energy:"511 keV", decay:"Positron",            use:"Myocardial perfusion PET" },
+  { name:"Carbon-11",     group:"pet",     hl:"20 minutes",   energy:"511 keV", decay:"Positron",            use:"Neuroreceptor PET" },
+  { name:"Oxygen-15",     group:"pet",     hl:"2 minutes",    energy:"511 keV", decay:"Positron",            use:"Cerebral blood flow PET" },
+  // SPECT
+  { name:"Technetium-99m",group:"spect",   hl:"6 hours",      energy:"140 keV", decay:"Isomeric Transition", use:"~80% of nuclear medicine studies" },
+  { name:"Iodine-123",    group:"spect",   hl:"13.2 hours",   energy:"159 keV", decay:"Electron Capture",    use:"Thyroid imaging" },
+  { name:"Iodine-131",    group:"spect",   hl:"8 days",       energy:"284, 364, 637 keV", decay:"Beta minus", use:"Thyroid imaging and therapy" },
+  { name:"Molybdenum-99", group:"spect",   hl:"66 hours",     energy:"740 and 780 keV", decay:"Beta minus",  use:"Parent of Technetium-99m generator" },
+  { name:"Gallium-67",    group:"spect",   hl:"78.2 hours",   energy:"93, 184, 300 keV", decay:"Electron Capture", use:"Infection and tumor imaging" },
+  { name:"Indium-111",    group:"spect",   hl:"2.8 days",     energy:"171 and 245 keV", decay:"Electron Capture", use:"WBC, tumor, and CSF imaging" },
+  { name:"Xenon-133",     group:"spect",   hl:"5.3 days",     energy:"81 keV",  decay:"Beta minus",          use:"Ventilation imaging" },
+  { name:"Thallium-201",  group:"spect",   hl:"73 hours",     energy:"80, 135, 167 keV", decay:"Electron Capture", use:"Myocardial perfusion" },
+  { name:"Iodine-125",    group:"spect",   hl:"60 days",      energy:"35 keV",  decay:"Electron Capture",    use:"RIA and brachytherapy seeds" },
+  // Therapy
+  { name:"Radium-223",    group:"therapy", hl:"11.4 days",    energy:"5,980 keV", decay:"Alpha",             use:"Bone metastases therapy" },
+  { name:"Lutetium-177",  group:"therapy", hl:"6.7 days",     energy:"500.5 keV", decay:"Beta minus",        use:"PRRT and PSMA therapy" },
+  { name:"Yttrium-90",    group:"therapy", hl:"2.67 days",    energy:"927 keV", decay:"Beta minus",          use:"Liver radioembolization" },
+  // Calibration
+  { name:"Cobalt-57",     group:"cal",     hl:"271 days",     energy:"122 and 136 keV", decay:"Electron Capture", use:"Flood source calibration" },
+  { name:"Cobalt-58",     group:"cal",     hl:"71 days",      energy:"811 keV", decay:"Electron Capture and Beta minus", use:"Dose calibrator check" },
+  { name:"Cesium-137",    group:"cal",     hl:"30 years",     energy:"662 keV", decay:"Beta minus",          use:"Long-term calibration source" },
+];
+
+const TAG_LABELS = { pet:"PET Agent", spect:"SPECT Agent", therapy:"Therapy", cal:"Calibration" };
+const TAG_CLASSES = { pet:"tag-pet", spect:"tag-spect", therapy:"tag-therapy", cal:"tag-cal" };
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let deck = [];
+let idx = 0;
+let paused = false;
+let recallSeconds = 15;
+let recallInterval = null;
+let phaseTimeout = null;
+let utterance = null;
+let speechRate = 1;
+
+// ── Elements ──────────────────────────────────────────────────────────────────
+const startScreen  = document.getElementById('startScreen');
+const drillScreen  = document.getElementById('drillScreen');
+const finishScreen = document.getElementById('finishScreen');
+const startBtn     = document.getElementById('startBtn');
+const restartBtn   = document.getElementById('restartBtn');
+const skipBtn      = document.getElementById('skipBtn');
+const pauseBtn     = document.getElementById('pauseBtn');
+const stopBtn      = document.getElementById('stopBtn');
+const progressFill = document.getElementById('progressFill');
+const phaseLabel   = document.getElementById('phaseLabel');
+const mainCard     = document.getElementById('mainCard');
+const cardName     = document.getElementById('cardName');
+const cardTag      = document.getElementById('cardTag');
+const cardFacts    = document.getElementById('cardFacts');
+const cardDecay    = document.getElementById('cardDecay');
+const recallPrompt = document.getElementById('recallPrompt');
+const recallTimer  = document.getElementById('recallTimer');
+const counter      = document.getElementById('counter');
+const rnList       = document.getElementById('rnList');
+const groupSelect  = document.getElementById('groupSelect');
+const speedSelect  = document.getElementById('speedSelect');
+const finishMsg    = document.getElementById('finishMsg');
+
+// ── Build deck ────────────────────────────────────────────────────────────────
+function buildDeck() {
+  const g = groupSelect.value;
+  return g === 'all' ? [...RN_DATA] : RN_DATA.filter(r => r.group === g);
+}
+
+// ── Render list ───────────────────────────────────────────────────────────────
+function renderList() {
+  rnList.innerHTML = '';
+  deck.forEach((rn, i) => {
+    const el = document.createElement('div');
+    el.className = 'rn-list-item' + (i < idx ? ' done' : i === idx ? ' current' : '');
+    el.id = 'li-' + i;
+    el.innerHTML = `<span class="li-name">${rn.name}</span><span class="li-hl">${rn.hl}</span>`;
+    rnList.appendChild(el);
+  });
+  scrollListToCurrent();
+}
+
+function updateList() {
+  deck.forEach((_, i) => {
+    const el = document.getElementById('li-' + i);
+    if (!el) return;
+    el.className = 'rn-list-item' + (i < idx ? ' done' : i === idx ? ' current' : '');
+  });
+  scrollListToCurrent();
+}
+
+function scrollListToCurrent() {
+  const el = document.getElementById('li-' + idx);
+  if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ── Progress ──────────────────────────────────────────────────────────────────
+function updateProgress() {
+  progressFill.style.width = (deck.length ? (idx / deck.length) * 100 : 0) + '%';
+  counter.textContent = deck.length ? `Card ${idx + 1} of ${deck.length}` : '';
+}
+
+// ── iOS Speech Synthesis keepalive ───────────────────────────────────────────
+// iOS WebKit pauses speechSynthesis after ~15s of continuous speech. The fix
+// is to call speechSynthesis.resume() on a 10s interval while audio is active.
+let iosKeepAliveTimer = null;
+
+function startSpeechKeepAlive() {
+  stopSpeechKeepAlive();
+  if (!window.speechSynthesis) return;
+  iosKeepAliveTimer = setInterval(() => {
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    }
+  }, 10000);
+}
+
+function stopSpeechKeepAlive() {
+  if (iosKeepAliveTimer) { clearInterval(iosKeepAliveTimer); iosKeepAliveTimer = null; }
+}
+
+// ── iOS audio unlock ──────────────────────────────────────────────────────────
+// iOS requires Web Speech API to be triggered from a user gesture context.
+// We warm it up with a silent utterance on the first user tap.
+let audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked || !window.speechSynthesis) return;
+  audioUnlocked = true;
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  u.rate = 1;
+  u.lang = 'en-US';
+  window.speechSynthesis.speak(u);
+}
+
+// ── Speech ────────────────────────────────────────────────────────────────────
+function speak(text, onEnd) {
+  if (!window.speechSynthesis) { if (onEnd) setTimeout(onEnd, 0); return; }
+  window.speechSynthesis.cancel();
+
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = speechRate;
+  utterance.pitch = 1;
+  utterance.lang = 'en-US';
+
+  // iOS fallback: if onend never fires, advance after a generous timeout.
+  // Estimate ~120 words/min at rate=1; add 3s buffer. Clamp 3–30s.
+  let fallbackTimer = null;
+  let called = false;
+  function handleEnd() {
+    if (called) return;
+    called = true;
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    if (onEnd) onEnd();
+  }
+  utterance.onend = handleEnd;
+  utterance.onerror = handleEnd;
+
+  if (onEnd) {
+    // ~average 4 chars per spoken token, ~150wpm at rate=1
+    const estimatedMs = Math.max(3000, Math.min(30000, (text.length / 15) * (1 / speechRate) * 1000));
+    fallbackTimer = setTimeout(handleEnd, estimatedMs + 3000);
+  }
+
+  startSpeechKeepAlive();
+  window.speechSynthesis.speak(utterance);
+}
+
+function stopSpeech() {
+  stopSpeechKeepAlive();
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+// ── Clear timers ──────────────────────────────────────────────────────────────
+function clearTimers() {
+  if (phaseTimeout) { clearTimeout(phaseTimeout); phaseTimeout = null; }
+  if (recallInterval) { clearInterval(recallInterval); recallInterval = null; }
+}
+
+// ── Show read phase ───────────────────────────────────────────────────────────
+function showReadPhase(rn) {
+  mainCard.className = 'card phase-read';
+  phaseLabel.textContent = 'Read & Listen';
+  cardName.textContent = rn.name;
+  cardTag.className = 'card-group-tag ' + TAG_CLASSES[rn.group];
+  cardTag.textContent = TAG_LABELS[rn.group];
+  cardFacts.innerHTML = `
+    <div class="fact-row"><span class="fact-key">Half-Life</span><span class="fact-val">${rn.hl}</span></div>
+    <div class="fact-row"><span class="fact-key">Energy</span><span class="fact-val">${rn.energy}</span></div>
+    <div class="fact-row"><span class="fact-key">Use</span><span class="fact-val">${rn.use}</span></div>
+  `;
+  cardDecay.textContent = rn.decay;
+  cardDecay.classList.remove('hidden');
+  recallPrompt.classList.add('hidden');
+  recallTimer.classList.add('hidden');
+
+  const text = `${rn.name}. Half-life: ${rn.hl}. Energy: ${rn.energy}. Decay: ${rn.decay}. Use: ${rn.use}.`;
+  speak(text, () => {
+    if (!paused) showRecallPhase(rn);
+  });
+}
+
+// ── Show recall phase ─────────────────────────────────────────────────────────
+function showRecallPhase(rn) {
+  mainCard.className = 'card phase-recall';
+  phaseLabel.textContent = 'Recall — Say It';
+  cardFacts.innerHTML = '';
+  cardDecay.classList.add('hidden');
+  recallPrompt.classList.remove('hidden');
+  recallTimer.classList.remove('hidden');
+
+  let secs = recallSeconds;
+  recallTimer.textContent = secs;
+
+  speak(`${rn.name}. Say it.`, () => {
+    recallInterval = setInterval(() => {
+      secs--;
+      recallTimer.textContent = secs;
+      if (secs <= 0) {
+        clearInterval(recallInterval);
+        recallInterval = null;
+        if (!paused) advance();
+      }
+    }, 1000);
+  });
+}
+
+// ── Advance ───────────────────────────────────────────────────────────────────
+function advance() {
+  clearTimers();
+  stopSpeech();
+  idx++;
+  if (idx >= deck.length) {
+    showFinish();
+    return;
+  }
+  updateProgress();
+  updateList();
+  showReadPhase(deck[idx]);
+}
+
+// ── Start drill ───────────────────────────────────────────────────────────────
+function startDrill() {
+  unlockAudio();
+  speechRate = parseFloat(speedSelect.value) || 1;
+  deck = buildDeck();
+  if (!deck.length) { alert('No radionuclides in that group.'); return; }
+  idx = 0;
+  paused = false;
+  pauseBtn.textContent = 'Pause';
+
+  startScreen.classList.add('hidden');
+  finishScreen.classList.add('hidden');
+  drillScreen.classList.remove('hidden');
+
+  renderList();
+  updateProgress();
+  showReadPhase(deck[0]);
+}
+
+// ── Show finish ───────────────────────────────────────────────────────────────
+function showFinish() {
+  clearTimers();
+  stopSpeech();
+  drillScreen.classList.add('hidden');
+  finishScreen.classList.remove('hidden');
+  progressFill.style.width = '100%';
+  finishMsg.textContent = `You completed all ${deck.length} radionuclide${deck.length !== 1 ? 's' : ''}. Run it again to reinforce.`;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+startBtn.addEventListener('click', startDrill);
+restartBtn.addEventListener('click', () => {
+  finishScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+});
+
+skipBtn.addEventListener('click', () => {
+  clearTimers();
+  stopSpeech();
+  paused = false;
+  pauseBtn.textContent = 'Pause';
+  advance();
+});
+
+pauseBtn.addEventListener('click', () => {
+  if (!paused) {
+    paused = true;
+    pauseBtn.textContent = 'Resume';
+    clearTimers();
+    stopSpeech();
+    phaseLabel.textContent = '— Paused —';
+  } else {
+    paused = false;
+    pauseBtn.textContent = 'Pause';
+    // Resume from read phase for current card
+    showReadPhase(deck[idx]);
+  }
+});
+
+stopBtn.addEventListener('click', () => {
+  clearTimers();
+  stopSpeech();
+  paused = false;
+  drillScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+});
+
+speedSelect.addEventListener('change', () => {
+  speechRate = parseFloat(speedSelect.value) || 1;
+});
+
+// Prevent speech from hanging on iOS when switching away
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopSpeechKeepAlive();
+    if (window.speechSynthesis) window.speechSynthesis.pause();
+  } else {
+    if (window.speechSynthesis) window.speechSynthesis.resume();
+    if (!paused) startSpeechKeepAlive();
+  }
+});
+
+</script>
+</body>
+</html>
