@@ -204,7 +204,7 @@
       <span class="card-group-tag" id="cardTag"></span>
       <div class="card-facts" id="cardFacts"></div>
       <div class="fact-decay" id="cardDecay"></div>
-      <div class="recall-prompt hidden" id="recallPrompt">Say it from memory…</div>
+      <div class="recall-prompt hidden" id="recallPrompt">Recall from memory…</div>
       <div class="recall-timer hidden" id="recallTimer"></div>
     </div>
     <div class="counter" id="counter"></div>
@@ -369,6 +369,17 @@ function unlockAudio() {
   window.speechSynthesis.speak(u);
 }
 
+// ── Speak sequence (chains short utterances to avoid iOS early-onend bug) ────
+function speakSequence(lines, onAllDone) {
+  if (!lines || lines.length === 0) { if (onAllDone) onAllDone(); return; }
+  const [first, ...rest] = lines;
+  speak(first, () => {
+    if (paused) return;
+    if (rest.length > 0) speakSequence(rest, onAllDone);
+    else if (onAllDone) onAllDone();
+  });
+}
+
 // ── Speech ────────────────────────────────────────────────────────────────────
 function speak(text, onEnd) {
   if (!window.speechSynthesis) { if (onEnd) setTimeout(onEnd, 0); return; }
@@ -393,9 +404,10 @@ function speak(text, onEnd) {
   utterance.onerror = handleEnd;
 
   if (onEnd) {
-    // ~average 4 chars per spoken token, ~150wpm at rate=1
-    const estimatedMs = Math.max(3000, Math.min(30000, (text.length / 15) * (1 / speechRate) * 1000));
-    fallbackTimer = setTimeout(handleEnd, estimatedMs + 3000);
+    // Fallback only fires if onend never comes (iOS bug).
+    // Be very generous: ~100ms per character adjusted for rate, minimum 8s, max 45s.
+    const estimatedMs = Math.max(8000, Math.min(45000, (text.length / 10) * (1 / speechRate) * 1000));
+    fallbackTimer = setTimeout(handleEnd, estimatedMs);
   }
 
   startSpeechKeepAlive();
@@ -430,8 +442,15 @@ function showReadPhase(rn) {
   recallPrompt.classList.add('hidden');
   recallTimer.classList.add('hidden');
 
-  const text = `${rn.name}. Half-life: ${rn.hl}. Energy: ${rn.energy}. Decay: ${rn.decay}. Use: ${rn.use}.`;
-  speak(text, () => {
+  // Speak each fact as a separate utterance — avoids iOS onend early-fire on long strings.
+  const lines = [
+    `${rn.name}.`,
+    `Half-life: ${rn.hl}.`,
+    `Energy: ${rn.energy}.`,
+    `Decay: ${rn.decay}.`,
+    `Use: ${rn.use}.`,
+  ];
+  speakSequence(lines, () => {
     if (!paused) showRecallPhase(rn);
   });
 }
@@ -448,7 +467,7 @@ function showRecallPhase(rn) {
   let secs = recallSeconds;
   recallTimer.textContent = secs;
 
-  speak(`${rn.name}. Say it.`, () => {
+  speak(`${rn.name}.`, () => {
     recallInterval = setInterval(() => {
       secs--;
       recallTimer.textContent = secs;
