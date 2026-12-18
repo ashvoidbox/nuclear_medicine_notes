@@ -156,6 +156,73 @@
   .finish-screen p { font-size: 0.95rem; color: #94a3b8; max-width: 360px; line-height: 1.65; }
 
   .hidden { display: none !important; }
+
+  /* ── Quiz screen ── */
+  .quiz-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 24px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+  .quiz-header { width: 100%; max-width: 480px; display: flex; justify-content: space-between; align-items: center; }
+  .quiz-score { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+  .quiz-progress { font-size: 0.85rem; color: #64748b; }
+  .quiz-card {
+    width: 100%;
+    max-width: 480px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .quiz-category { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #475569; }
+  .quiz-question { font-size: 1.1rem; font-weight: 700; color: #f1f5f9; line-height: 1.4; }
+  .quiz-choices { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .quiz-choice {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 0.92rem;
+    color: #f1f5f9;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s;
+    min-height: 44px;
+  }
+  .quiz-choice:active { opacity: 0.8; }
+  .quiz-choice.correct { border-color: #22c55e; background: #052e16; color: #4ade80; }
+  .quiz-choice.wrong   { border-color: #ef4444; background: #2d0a0a; color: #fca5a5; }
+  .quiz-choice.reveal  { border-color: #22c55e; background: #052e16; color: #4ade80; }
+  .quiz-choice:disabled, .quiz-choice.correct, .quiz-choice.wrong, .quiz-choice.reveal { pointer-events: none; }
+  .quiz-feedback { font-size: 0.88rem; font-weight: 600; min-height: 20px; text-align: center; }
+  .quiz-feedback.ok  { color: #4ade80; }
+  .quiz-feedback.bad { color: #f87171; }
+  .quiz-result {
+    width: 100%;
+    max-width: 480px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 32px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  .quiz-result h3 { font-size: 1.4rem; font-weight: 800; color: #f1f5f9; }
+  .quiz-result .score-big { font-size: 2.8rem; font-weight: 800; color: #3b82f6; line-height: 1; }
+  .quiz-result p { font-size: 0.9rem; color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -193,6 +260,7 @@
     </ul>
   </div>
   <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">Begin Drill</button>
+  <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
 </div>
 
 <!-- DRILL SCREEN -->
@@ -227,6 +295,30 @@
   <h2>Drill Complete ✓</h2>
   <p id="finishMsg"></p>
   <button class="btn btn-primary" id="restartBtn" style="font-size:1rem; padding:14px 36px;">Run Again</button>
+  <button class="btn btn-secondary" id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="quiz-screen hidden" id="quizScreen">
+  <div class="quiz-header">
+    <div class="quiz-score" id="quizScore">Score: 0 / 0</div>
+    <div class="quiz-progress" id="quizProgress">Q 1 of 10</div>
+  </div>
+  <div class="quiz-card" id="quizCard">
+    <div class="quiz-category" id="quizCategory"></div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-choices" id="quizChoices"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  </div>
+  <div class="quiz-result hidden" id="quizResult">
+    <h3>Quiz Complete</h3>
+    <div class="score-big" id="quizFinalScore"></div>
+    <p id="quizResultMsg"></p>
+    <button class="btn btn-primary" id="quizAgainBtn" style="font-size:1rem; padding:14px 36px; margin-top:8px;">Try Again</button>
+    <button class="btn btn-secondary" id="quizExitBtn" style="font-size:1rem; padding:14px 36px;">Back to Drill</button>
+  </div>
+  <button class="btn btn-secondary hidden" id="quizNextBtn" style="width:100%; max-width:480px;">Next →</button>
+  <button class="btn btn-secondary" id="quizStopBtn" style="width:100%; max-width:480px; margin-top:4px;">Exit Quiz</button>
 </div>
 
 <script>
@@ -576,6 +668,151 @@ document.addEventListener('visibilitychange', () => {
     if (!paused) startSpeechKeepAlive();
   }
 });
+
+// ── Quiz ──────────────────────────────────────────────────────────────────────
+const QUIZ_TOTAL = 10;
+const QUIZ_FIELDS = [
+  { key: 'hl',    label: 'Half-Life',  q: n => `What is the half-life of ${n}?` },
+  { key: 'energy',label: 'Energy',     q: n => `What is the primary photon energy of ${n}?` },
+  { key: 'decay', label: 'Decay Mode', q: n => `What is the decay mode of ${n}?` },
+  { key: 'use',   label: 'Clinical Use', q: n => `What is ${n} used for?` },
+];
+
+let quizQuestions = [];
+let quizIdx = 0;
+let quizCorrect = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz() {
+  const pool = groupSelect.value === 'all'
+    ? RN_DATA
+    : RN_DATA.filter(r => r.group === groupSelect.value);
+  const source = pool.length >= QUIZ_TOTAL ? pool : RN_DATA; // fall back to all if group too small
+  const picked = shuffle(source).slice(0, QUIZ_TOTAL);
+
+  quizQuestions = picked.map(rn => {
+    const field = QUIZ_FIELDS[Math.floor(Math.random() * QUIZ_FIELDS.length)];
+    const correct = rn[field.key];
+    // Wrong answers: other values of the same field from the full pool, excluding correct
+    const others = shuffle(RN_DATA.filter(r => r[field.key] !== correct)).slice(0, 3).map(r => r[field.key]);
+    const choices = shuffle([correct, ...others]);
+    return { rn, field, correct, choices };
+  });
+}
+
+function showQuizScreen() {
+  clearTimers();
+  stopSpeech();
+  startScreen.classList.add('hidden');
+  drillScreen.classList.add('hidden');
+  finishScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  quizCard.classList.remove('hidden');
+  quizResult.classList.add('hidden');
+  quizNextBtn.classList.add('hidden');
+
+  buildQuiz();
+  quizIdx = 0;
+  quizCorrect = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const q = quizQuestions[quizIdx];
+  quizCategory.textContent = q.field.label;
+  quizQuestion.textContent = q.field.q(q.rn.name);
+  quizFeedback.textContent = '';
+  quizFeedback.className = 'quiz-feedback';
+  quizScore.textContent = `Score: ${quizCorrect} / ${quizIdx}`;
+  quizProgress.textContent = `Q ${quizIdx + 1} of ${QUIZ_TOTAL}`;
+  quizNextBtn.classList.add('hidden');
+
+  quizChoices.innerHTML = '';
+  q.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-choice';
+    btn.textContent = choice;
+    btn.addEventListener('click', () => handleQuizAnswer(choice, q.correct));
+    quizChoices.appendChild(btn);
+  });
+}
+
+function handleQuizAnswer(chosen, correct) {
+  const isCorrect = chosen === correct;
+  if (isCorrect) quizCorrect++;
+
+  // Mark choices
+  Array.from(quizChoices.children).forEach(btn => {
+    if (btn.textContent === correct) btn.classList.add(isCorrect ? 'correct' : 'reveal');
+    else if (btn.textContent === chosen && !isCorrect) btn.classList.add('wrong');
+  });
+
+  quizFeedback.textContent = isCorrect ? '✓ Correct!' : `✗ Correct answer: ${correct}`;
+  quizFeedback.className = 'quiz-feedback ' + (isCorrect ? 'ok' : 'bad');
+  quizScore.textContent = `Score: ${quizCorrect} / ${quizIdx + 1}`;
+
+  quizIdx++;
+  if (quizIdx >= QUIZ_TOTAL) {
+    quizNextBtn.classList.remove('hidden');
+    quizNextBtn.textContent = 'See Results';
+  } else {
+    quizNextBtn.classList.remove('hidden');
+    quizNextBtn.textContent = 'Next →';
+  }
+}
+
+function showQuizResult() {
+  quizCard.classList.add('hidden');
+  quizNextBtn.classList.add('hidden');
+  quizResult.classList.remove('hidden');
+  quizFinalScore.textContent = `${quizCorrect} / ${QUIZ_TOTAL}`;
+  const pct = Math.round((quizCorrect / QUIZ_TOTAL) * 100);
+  quizResultMsg.textContent = pct === 100 ? 'Perfect score! 🎉'
+    : pct >= 80 ? 'Great work — almost there!'
+    : pct >= 60 ? 'Getting there — keep drilling.'
+    : 'More drill time needed. Run the audio drill again!';
+}
+
+function exitQuiz() {
+  quizScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+}
+
+// Quiz element refs
+const quizScreen    = document.getElementById('quizScreen');
+const quizCard      = document.getElementById('quizCard');
+const quizCategory  = document.getElementById('quizCategory');
+const quizQuestion  = document.getElementById('quizQuestion');
+const quizChoices   = document.getElementById('quizChoices');
+const quizFeedback  = document.getElementById('quizFeedback');
+const quizScore     = document.getElementById('quizScore');
+const quizProgress  = document.getElementById('quizProgress');
+const quizResult    = document.getElementById('quizResult');
+const quizFinalScore= document.getElementById('quizFinalScore');
+const quizResultMsg = document.getElementById('quizResultMsg');
+const quizNextBtn   = document.getElementById('quizNextBtn');
+const quizStopBtn   = document.getElementById('quizStopBtn');
+const quizAgainBtn  = document.getElementById('quizAgainBtn');
+const quizExitBtn   = document.getElementById('quizExitBtn');
+
+document.getElementById('quizFromStartBtn').addEventListener('click', showQuizScreen);
+document.getElementById('quizFromFinishBtn').addEventListener('click', showQuizScreen);
+quizNextBtn.addEventListener('click', () => {
+  if (quizIdx >= QUIZ_TOTAL) showQuizResult();
+  else renderQuizQuestion();
+});
+quizAgainBtn.addEventListener('click', showQuizScreen);
+quizExitBtn.addEventListener('click', exitQuiz);
+quizStopBtn.addEventListener('click', exitQuiz);
 
 </script>
 </body>
