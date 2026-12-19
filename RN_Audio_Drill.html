@@ -29,11 +29,14 @@
     justify-content: space-between;
     gap: 12px;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
   header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; letter-spacing: 0.01em; }
-  .header-right { display: flex; align-items: center; gap: 10px; }
-  .group-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
-  .speed-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-select, .speed-select, .recall-select, .header-select {
+    background: #334155; border: 1px solid #475569; border-radius: 6px;
+    color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer;
+  }
 
   /* ── Progress bar ── */
   .progress-bar-wrap { background: #1e293b; height: 4px; flex-shrink: 0; }
@@ -89,7 +92,6 @@
     align-items: center;
     flex-wrap: wrap;
     padding: 0 0 12px;
-    /* iPhone home-indicator clearance */
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
   .btn {
@@ -97,12 +99,10 @@
     border-radius: 10px;
     font-size: 0.95rem;
     font-weight: 600;
-    /* Minimum 44×44pt Apple HIG touch target */
     padding: 13px 26px;
     min-height: 44px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    /* Prevent iOS callout on long-press */
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
@@ -112,9 +112,10 @@
   .btn-primary { background: #3b82f6; color: #fff; }
   .btn-secondary { background: #334155; color: #f1f5f9; }
   .btn-warn { background: #d97706; color: #fff; }
+  .btn-purple { background: #6d28d9; color: #fff; }
   .btn:disabled { opacity: 0.35; pointer-events: none; }
 
-  /* ── Scroll list (Rosary-style running list) ── */
+  /* ── Scroll list ── */
   .list-panel { width: 100%; max-width: 480px; }
   .list-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; margin-bottom: 8px; text-align: center; }
   .rn-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
@@ -141,6 +142,7 @@
   .start-screen .instructions { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px 20px; max-width: 400px; text-align: left; }
   .start-screen .instructions li { font-size: 0.88rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.55; padding-left: 4px; }
   .start-screen .instructions li strong { color: #f1f5f9; }
+  .start-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
   /* ── Finish screen ── */
   .finish-screen {
@@ -223,6 +225,16 @@
   .quiz-result h3 { font-size: 1.4rem; font-weight: 800; color: #f1f5f9; }
   .quiz-result .score-big { font-size: 2.8rem; font-weight: 800; color: #3b82f6; line-height: 1; }
   .quiz-result p { font-size: 0.9rem; color: #94a3b8; }
+
+  /* ── Drill inline action bar ── */
+  .drill-action-bar {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 </style>
 </head>
 <body>
@@ -242,6 +254,15 @@
       <option value="0.85">Slower</option>
       <option value="1.2">Faster</option>
     </select>
+    <select class="recall-select" id="recallSelect">
+      <option value="10">Recall: 10s</option>
+      <option value="15" selected>Recall: 15s</option>
+      <option value="20">Recall: 20s</option>
+    </select>
+    <select class="header-select" id="shuffleSelect">
+      <option value="0">In order</option>
+      <option value="1">Shuffled</option>
+    </select>
   </div>
 </header>
 
@@ -256,11 +277,13 @@
       <li><strong>Read phase (blue):</strong> Facts display on screen and are read aloud. Follow along, say them with the audio.</li>
       <li><strong>Recall phase (amber):</strong> Screen shows only the name. Facts are hidden. Say them from memory before the timer runs out.</li>
       <li>The drill runs continuously — no stopping to pick cards. Just follow along.</li>
-      <li>Select a group above, then tap <strong>Begin Drill</strong>.</li>
+      <li>Select a group above, then tap <strong>Begin Drill</strong> or <strong>Quick Quiz</strong>.</li>
     </ul>
   </div>
-  <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">Begin Drill</button>
-  <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
+  <div class="start-actions">
+    <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">▶ Begin Drill</button>
+    <button class="btn btn-purple" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">✎ Quick Quiz</button>
+  </div>
 </div>
 
 <!-- DRILL SCREEN -->
@@ -284,6 +307,11 @@
     <button class="btn btn-secondary" id="stopBtn">Stop</button>
   </div>
 
+  <!-- Quiz on current group without leaving the drill -->
+  <div class="drill-action-bar">
+    <button class="btn btn-purple" id="quizFromDrillBtn" style="font-size:0.88rem; padding:10px 20px;">✎ Quiz on this group</button>
+  </div>
+
   <div class="list-panel">
     <div class="list-title">Running Order</div>
     <div class="rn-list" id="rnList"></div>
@@ -294,8 +322,10 @@
 <div class="finish-screen hidden" id="finishScreen">
   <h2>Drill Complete ✓</h2>
   <p id="finishMsg"></p>
-  <button class="btn btn-primary" id="restartBtn" style="font-size:1rem; padding:14px 36px;">Run Again</button>
-  <button class="btn btn-secondary" id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+  <div class="start-actions">
+    <button class="btn btn-primary" id="restartBtn" style="font-size:1rem; padding:14px 36px;">▶ Run Again</button>
+    <button class="btn btn-purple" id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">✎ Quiz on this group</button>
+  </div>
 </div>
 
 <!-- QUIZ SCREEN -->
@@ -314,7 +344,7 @@
     <h3>Quiz Complete</h3>
     <div class="score-big" id="quizFinalScore"></div>
     <p id="quizResultMsg"></p>
-    <button class="btn btn-primary" id="quizAgainBtn" style="font-size:1rem; padding:14px 36px; margin-top:8px;">Try Again</button>
+    <button class="btn btn-purple" id="quizAgainBtn" style="font-size:1rem; padding:14px 36px; margin-top:8px;">Try Again</button>
     <button class="btn btn-secondary" id="quizExitBtn" style="font-size:1rem; padding:14px 36px;">Back to Drill</button>
   </div>
   <button class="btn btn-secondary hidden" id="quizNextBtn" style="width:100%; max-width:480px;">Next →</button>
@@ -347,51 +377,72 @@ const RN_DATA = [
   { name:"Yttrium-90",    group:"therapy", hl:"2.67 days",    energy:"927 keV", decay:"Beta minus",          use:"Liver radioembolization" },
   // Calibration
   { name:"Cobalt-57",     group:"cal",     hl:"271 days",     energy:"122 and 136 keV", decay:"Electron Capture", use:"Flood source calibration" },
-  { name:"Cobalt-58",     group:"cal",     hl:"71 days",      energy:"811 keV", decay:"Electron Capture and Beta minus", use:"Dose calibrator check" },
+  { name:"Cobalt-58",     group:"cal",     hl:"71 days",      energy:"811 keV", decay:"Beta plus and Electron Capture", use:"Dose calibrator check" },
   { name:"Cesium-137",    group:"cal",     hl:"30 years",     energy:"662 keV", decay:"Beta minus",          use:"Long-term calibration source" },
 ];
 
-const TAG_LABELS = { pet:"PET Agent", spect:"SPECT Agent", therapy:"Therapy", cal:"Calibration" };
+const TAG_LABELS  = { pet:"PET Agent", spect:"SPECT Agent", therapy:"Therapy", cal:"Calibration" };
 const TAG_CLASSES = { pet:"tag-pet", spect:"tag-spect", therapy:"tag-therapy", cal:"tag-cal" };
 
-// ── State ─────────────────────────────────────────────────────────────────────
+// ── Element refs (all declared up-front) ──────────────────────────────────────
+const startScreen    = document.getElementById('startScreen');
+const drillScreen    = document.getElementById('drillScreen');
+const finishScreen   = document.getElementById('finishScreen');
+const quizScreen     = document.getElementById('quizScreen');
+const startBtn       = document.getElementById('startBtn');
+const restartBtn     = document.getElementById('restartBtn');
+const skipBtn        = document.getElementById('skipBtn');
+const pauseBtn       = document.getElementById('pauseBtn');
+const stopBtn        = document.getElementById('stopBtn');
+const progressFill   = document.getElementById('progressFill');
+const phaseLabel     = document.getElementById('phaseLabel');
+const mainCard       = document.getElementById('mainCard');
+const cardName       = document.getElementById('cardName');
+const cardTag        = document.getElementById('cardTag');
+const cardFacts      = document.getElementById('cardFacts');
+const cardDecay      = document.getElementById('cardDecay');
+const recallPrompt   = document.getElementById('recallPrompt');
+const recallTimer    = document.getElementById('recallTimer');
+const counter        = document.getElementById('counter');
+const rnList         = document.getElementById('rnList');
+const groupSelect    = document.getElementById('groupSelect');
+const speedSelect    = document.getElementById('speedSelect');
+const recallSelect   = document.getElementById('recallSelect');
+const shuffleSelect  = document.getElementById('shuffleSelect');
+const finishMsg      = document.getElementById('finishMsg');
+const quizCard       = document.getElementById('quizCard');
+const quizCategory   = document.getElementById('quizCategory');
+const quizQuestion   = document.getElementById('quizQuestion');
+const quizChoices    = document.getElementById('quizChoices');
+const quizFeedback   = document.getElementById('quizFeedback');
+const quizScore      = document.getElementById('quizScore');
+const quizProgress   = document.getElementById('quizProgress');
+const quizResult     = document.getElementById('quizResult');
+const quizFinalScore = document.getElementById('quizFinalScore');
+const quizResultMsg  = document.getElementById('quizResultMsg');
+const quizNextBtn    = document.getElementById('quizNextBtn');
+const quizStopBtn    = document.getElementById('quizStopBtn');
+const quizAgainBtn   = document.getElementById('quizAgainBtn');
+const quizExitBtn    = document.getElementById('quizExitBtn');
+
+// ── Drill state ───────────────────────────────────────────────────────────────
 let deck = [];
 let idx = 0;
 let paused = false;
 let recallSeconds = 15;
+let recallRemaining = 0;
+let inRecallPhase = false;
 let recallInterval = null;
 let phaseTimeout = null;
 let utterance = null;
 let speechRate = 1;
-
-// ── Elements ──────────────────────────────────────────────────────────────────
-const startScreen  = document.getElementById('startScreen');
-const drillScreen  = document.getElementById('drillScreen');
-const finishScreen = document.getElementById('finishScreen');
-const startBtn     = document.getElementById('startBtn');
-const restartBtn   = document.getElementById('restartBtn');
-const skipBtn      = document.getElementById('skipBtn');
-const pauseBtn     = document.getElementById('pauseBtn');
-const stopBtn      = document.getElementById('stopBtn');
-const progressFill = document.getElementById('progressFill');
-const phaseLabel   = document.getElementById('phaseLabel');
-const mainCard     = document.getElementById('mainCard');
-const cardName     = document.getElementById('cardName');
-const cardTag      = document.getElementById('cardTag');
-const cardFacts    = document.getElementById('cardFacts');
-const cardDecay    = document.getElementById('cardDecay');
-const recallPrompt = document.getElementById('recallPrompt');
-const recallTimer  = document.getElementById('recallTimer');
-const counter      = document.getElementById('counter');
-const rnList       = document.getElementById('rnList');
-const groupSelect  = document.getElementById('groupSelect');
-const speedSelect  = document.getElementById('speedSelect');
-const finishMsg    = document.getElementById('finishMsg');
+let drillOrigin = 'start';
 
 // ── Build deck ────────────────────────────────────────────────────────────────
 function buildDeck() {
   const g = groupSelect.value;
-  return g === 'all' ? [...RN_DATA] : RN_DATA.filter(r => r.group === g);
+  const base = g === 'all' ? [...RN_DATA] : RN_DATA.filter(r => r.group === g);
+  return shuffleSelect.value === '1' ? shuffle(base) : base;
 }
 
 // ── Render list ───────────────────────────────────────────────────────────────
@@ -428,8 +479,6 @@ function updateProgress() {
 }
 
 // ── iOS Speech Synthesis keepalive ───────────────────────────────────────────
-// iOS WebKit pauses speechSynthesis after ~15s of continuous speech. The fix
-// is to call speechSynthesis.resume() on a 10s interval while audio is active.
 let iosKeepAliveTimer = null;
 
 function startSpeechKeepAlive() {
@@ -448,8 +497,6 @@ function stopSpeechKeepAlive() {
 }
 
 // ── iOS audio unlock ──────────────────────────────────────────────────────────
-// iOS requires Web Speech API to be triggered from a user gesture context.
-// We warm it up with a silent utterance on the first user tap.
 let audioUnlocked = false;
 function unlockAudio() {
   if (audioUnlocked || !window.speechSynthesis) return;
@@ -461,7 +508,7 @@ function unlockAudio() {
   window.speechSynthesis.speak(u);
 }
 
-// ── Speak sequence (chains short utterances to avoid iOS early-onend bug) ────
+// ── Speak sequence ────────────────────────────────────────────────────────────
 function speakSequence(lines, onAllDone) {
   if (!lines || lines.length === 0) { if (onAllDone) onAllDone(); return; }
   const [first, ...rest] = lines;
@@ -482,8 +529,6 @@ function speak(text, onEnd) {
   utterance.pitch = 1;
   utterance.lang = 'en-US';
 
-  // iOS fallback: if onend never fires, advance after a generous timeout.
-  // Estimate ~120 words/min at rate=1; add 3s buffer. Clamp 3–30s.
   let fallbackTimer = null;
   let called = false;
   function handleEnd() {
@@ -496,8 +541,6 @@ function speak(text, onEnd) {
   utterance.onerror = handleEnd;
 
   if (onEnd) {
-    // Fallback only fires if onend never comes (iOS bug).
-    // Be very generous: ~100ms per character adjusted for rate, minimum 8s, max 45s.
     const estimatedMs = Math.max(8000, Math.min(45000, (text.length / 10) * (1 / speechRate) * 1000));
     fallbackTimer = setTimeout(handleEnd, estimatedMs);
   }
@@ -519,6 +562,7 @@ function clearTimers() {
 
 // ── Show read phase ───────────────────────────────────────────────────────────
 function showReadPhase(rn) {
+  inRecallPhase = false;
   mainCard.className = 'card phase-read';
   phaseLabel.textContent = 'Read & Listen';
   cardName.textContent = rn.name;
@@ -534,21 +578,20 @@ function showReadPhase(rn) {
   recallPrompt.classList.add('hidden');
   recallTimer.classList.add('hidden');
 
-  // Speak each fact as a separate utterance — avoids iOS onend early-fire on long strings.
-  const lines = [
+  speakSequence([
     `${rn.name}.`,
     `Half-life: ${rn.hl}.`,
     `Energy: ${rn.energy}.`,
     `Decay: ${rn.decay}.`,
     `Use: ${rn.use}.`,
-  ];
-  speakSequence(lines, () => {
+  ], () => {
     if (!paused) showRecallPhase(rn);
   });
 }
 
 // ── Show recall phase ─────────────────────────────────────────────────────────
-function showRecallPhase(rn) {
+function showRecallPhase(rn, resumeFrom) {
+  inRecallPhase = true;
   mainCard.className = 'card phase-recall';
   phaseLabel.textContent = 'Recall — Say It';
   cardFacts.innerHTML = '';
@@ -556,26 +599,40 @@ function showRecallPhase(rn) {
   recallPrompt.classList.remove('hidden');
   recallTimer.classList.remove('hidden');
 
-  let secs = recallSeconds;
+  let secs = resumeFrom !== undefined ? resumeFrom : recallSeconds;
+  recallRemaining = secs;
   recallTimer.textContent = secs;
 
-  speak(`${rn.name}.`, () => {
+  const startCountdown = () => {
     recallInterval = setInterval(() => {
       secs--;
+      recallRemaining = secs;
       recallTimer.textContent = secs;
       if (secs <= 0) {
         clearInterval(recallInterval);
         recallInterval = null;
+        inRecallPhase = false;
         if (!paused) advance();
       }
     }, 1000);
-  });
+  };
+
+  if (resumeFrom === undefined) {
+    // Fresh entry — speak the name, then start countdown
+    speak(`${rn.name}.`, () => {
+      if (!paused) startCountdown();
+    });
+  } else {
+    // Resuming from pause — start countdown immediately
+    startCountdown();
+  }
 }
 
 // ── Advance ───────────────────────────────────────────────────────────────────
 function advance() {
   clearTimers();
   stopSpeech();
+  inRecallPhase = false;
   idx++;
   if (idx >= deck.length) {
     showFinish();
@@ -590,10 +647,12 @@ function advance() {
 function startDrill() {
   unlockAudio();
   speechRate = parseFloat(speedSelect.value) || 1;
+  recallSeconds = parseInt(recallSelect.value, 10) || 15;
   deck = buildDeck();
   if (!deck.length) { alert('No radionuclides in that group.'); return; }
   idx = 0;
   paused = false;
+  inRecallPhase = false;
   pauseBtn.textContent = 'Pause';
 
   startScreen.classList.add('hidden');
@@ -609,23 +668,30 @@ function startDrill() {
 function showFinish() {
   clearTimers();
   stopSpeech();
+  inRecallPhase = false;
   drillScreen.classList.add('hidden');
   finishScreen.classList.remove('hidden');
   progressFill.style.width = '100%';
   finishMsg.textContent = `You completed all ${deck.length} radionuclide${deck.length !== 1 ? 's' : ''}. Run it again to reinforce.`;
 }
 
-// ── Controls ──────────────────────────────────────────────────────────────────
+// ── Drill controls ────────────────────────────────────────────────────────────
 startBtn.addEventListener('click', startDrill);
+
 restartBtn.addEventListener('click', () => {
   finishScreen.classList.add('hidden');
   startScreen.classList.remove('hidden');
 });
 
 skipBtn.addEventListener('click', () => {
+  if (idx >= deck.length - 1) {
+    showFinish();
+    return;
+  }
   clearTimers();
   stopSpeech();
   paused = false;
+  inRecallPhase = false;
   pauseBtn.textContent = 'Pause';
   advance();
 });
@@ -640,8 +706,12 @@ pauseBtn.addEventListener('click', () => {
   } else {
     paused = false;
     pauseBtn.textContent = 'Pause';
-    // Resume from read phase for current card
-    showReadPhase(deck[idx]);
+    if (inRecallPhase) {
+      // Resume recall countdown from where it left off
+      showRecallPhase(deck[idx], recallRemaining);
+    } else {
+      showReadPhase(deck[idx]);
+    }
   }
 });
 
@@ -649,6 +719,7 @@ stopBtn.addEventListener('click', () => {
   clearTimers();
   stopSpeech();
   paused = false;
+  inRecallPhase = false;
   drillScreen.classList.add('hidden');
   startScreen.classList.remove('hidden');
   progressFill.style.width = '0%';
@@ -658,7 +729,10 @@ speedSelect.addEventListener('change', () => {
   speechRate = parseFloat(speedSelect.value) || 1;
 });
 
-// Prevent speech from hanging on iOS when switching away
+recallSelect.addEventListener('change', () => {
+  recallSeconds = parseInt(recallSelect.value, 10) || 15;
+});
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopSpeechKeepAlive();
@@ -672,9 +746,9 @@ document.addEventListener('visibilitychange', () => {
 // ── Quiz ──────────────────────────────────────────────────────────────────────
 const QUIZ_TOTAL = 10;
 const QUIZ_FIELDS = [
-  { key: 'hl',    label: 'Half-Life',  q: n => `What is the half-life of ${n}?` },
-  { key: 'energy',label: 'Energy',     q: n => `What is the primary photon energy of ${n}?` },
-  { key: 'decay', label: 'Decay Mode', q: n => `What is the decay mode of ${n}?` },
+  { key: 'hl',    label: 'Half-Life',    q: n => `What is the half-life of ${n}?` },
+  { key: 'energy',label: 'Energy',       q: n => `What is the primary photon energy of ${n}?` },
+  { key: 'decay', label: 'Decay Mode',   q: n => `What is the decay mode of ${n}?` },
   { key: 'use',   label: 'Clinical Use', q: n => `What is ${n} used for?` },
 ];
 
@@ -692,25 +766,30 @@ function shuffle(arr) {
 }
 
 function buildQuiz() {
-  const pool = groupSelect.value === 'all'
-    ? RN_DATA
-    : RN_DATA.filter(r => r.group === groupSelect.value);
-  const source = pool.length >= QUIZ_TOTAL ? pool : RN_DATA; // fall back to all if group too small
-  const picked = shuffle(source).slice(0, QUIZ_TOTAL);
+  // Always scope to the currently selected group — same as the drill
+  const g = groupSelect.value;
+  const pool = g === 'all' ? RN_DATA : RN_DATA.filter(r => r.group === g);
+  // Fall back to full dataset only if the group has fewer than 4 entries
+  // (need at least 4 to generate meaningful wrong-answer distractors)
+  const source = pool.length >= 4 ? pool : RN_DATA;
+  const count = Math.min(QUIZ_TOTAL, source.length);
+  const picked = shuffle(source).slice(0, count);
 
   quizQuestions = picked.map(rn => {
     const field = QUIZ_FIELDS[Math.floor(Math.random() * QUIZ_FIELDS.length)];
     const correct = rn[field.key];
-    // Wrong answers: other values of the same field from the full pool, excluding correct
     const others = shuffle(RN_DATA.filter(r => r[field.key] !== correct)).slice(0, 3).map(r => r[field.key]);
     const choices = shuffle([correct, ...others]);
     return { rn, field, correct, choices };
   });
 }
 
-function showQuizScreen() {
+function showQuizScreen(origin) {
+  drillOrigin = origin || 'start';
   clearTimers();
   stopSpeech();
+  paused = false;
+  inRecallPhase = false;
   startScreen.classList.add('hidden');
   drillScreen.classList.add('hidden');
   finishScreen.classList.add('hidden');
@@ -727,12 +806,14 @@ function showQuizScreen() {
 
 function renderQuizQuestion() {
   const q = quizQuestions[quizIdx];
-  quizCategory.textContent = q.field.label;
+  const total = quizQuestions.length;
+  // Show field label + group tag so user knows which group the question is from
+  quizCategory.textContent = q.field.label + ' · ' + (TAG_LABELS[q.rn.group] || q.rn.group);
   quizQuestion.textContent = q.field.q(q.rn.name);
   quizFeedback.textContent = '';
   quizFeedback.className = 'quiz-feedback';
   quizScore.textContent = `Score: ${quizCorrect} / ${quizIdx}`;
-  quizProgress.textContent = `Q ${quizIdx + 1} of ${QUIZ_TOTAL}`;
+  quizProgress.textContent = `Q ${quizIdx + 1} of ${total}`;
   quizNextBtn.classList.add('hidden');
 
   quizChoices.innerHTML = '';
@@ -749,7 +830,6 @@ function handleQuizAnswer(chosen, correct) {
   const isCorrect = chosen === correct;
   if (isCorrect) quizCorrect++;
 
-  // Mark choices
   Array.from(quizChoices.children).forEach(btn => {
     if (btn.textContent === correct) btn.classList.add(isCorrect ? 'correct' : 'reveal');
     else if (btn.textContent === chosen && !isCorrect) btn.classList.add('wrong');
@@ -760,21 +840,17 @@ function handleQuizAnswer(chosen, correct) {
   quizScore.textContent = `Score: ${quizCorrect} / ${quizIdx + 1}`;
 
   quizIdx++;
-  if (quizIdx >= QUIZ_TOTAL) {
-    quizNextBtn.classList.remove('hidden');
-    quizNextBtn.textContent = 'See Results';
-  } else {
-    quizNextBtn.classList.remove('hidden');
-    quizNextBtn.textContent = 'Next →';
-  }
+  quizNextBtn.classList.remove('hidden');
+  quizNextBtn.textContent = quizIdx >= quizQuestions.length ? 'See Results' : 'Next →';
 }
 
 function showQuizResult() {
+  const total = quizQuestions.length;
   quizCard.classList.add('hidden');
   quizNextBtn.classList.add('hidden');
   quizResult.classList.remove('hidden');
-  quizFinalScore.textContent = `${quizCorrect} / ${QUIZ_TOTAL}`;
-  const pct = Math.round((quizCorrect / QUIZ_TOTAL) * 100);
+  quizFinalScore.textContent = `${quizCorrect} / ${total}`;
+  const pct = Math.round((quizCorrect / total) * 100);
   quizResultMsg.textContent = pct === 100 ? 'Perfect score! 🎉'
     : pct >= 80 ? 'Great work — almost there!'
     : pct >= 60 ? 'Getting there — keep drilling.'
@@ -783,37 +859,27 @@ function showQuizResult() {
 
 function exitQuiz() {
   quizScreen.classList.add('hidden');
-  startScreen.classList.remove('hidden');
   progressFill.style.width = '0%';
+  if (drillOrigin === 'drill' && deck.length > 0) {
+    // Return to drill — restart it from the beginning
+    startDrill();
+  } else {
+    startScreen.classList.remove('hidden');
+  }
 }
 
-// Quiz element refs
-const quizScreen    = document.getElementById('quizScreen');
-const quizCard      = document.getElementById('quizCard');
-const quizCategory  = document.getElementById('quizCategory');
-const quizQuestion  = document.getElementById('quizQuestion');
-const quizChoices   = document.getElementById('quizChoices');
-const quizFeedback  = document.getElementById('quizFeedback');
-const quizScore     = document.getElementById('quizScore');
-const quizProgress  = document.getElementById('quizProgress');
-const quizResult    = document.getElementById('quizResult');
-const quizFinalScore= document.getElementById('quizFinalScore');
-const quizResultMsg = document.getElementById('quizResultMsg');
-const quizNextBtn   = document.getElementById('quizNextBtn');
-const quizStopBtn   = document.getElementById('quizStopBtn');
-const quizAgainBtn  = document.getElementById('quizAgainBtn');
-const quizExitBtn   = document.getElementById('quizExitBtn');
+// Quiz event listeners
+document.getElementById('quizFromStartBtn').addEventListener('click', () => showQuizScreen('start'));
+document.getElementById('quizFromFinishBtn').addEventListener('click', () => showQuizScreen('finish'));
+document.getElementById('quizFromDrillBtn').addEventListener('click', () => showQuizScreen('drill'));
 
-document.getElementById('quizFromStartBtn').addEventListener('click', showQuizScreen);
-document.getElementById('quizFromFinishBtn').addEventListener('click', showQuizScreen);
 quizNextBtn.addEventListener('click', () => {
-  if (quizIdx >= QUIZ_TOTAL) showQuizResult();
+  if (quizIdx >= quizQuestions.length) showQuizResult();
   else renderQuizQuestion();
 });
-quizAgainBtn.addEventListener('click', showQuizScreen);
+quizAgainBtn.addEventListener('click', () => showQuizScreen(drillOrigin));
 quizExitBtn.addEventListener('click', exitQuiz);
 quizStopBtn.addEventListener('click', exitQuiz);
-
 </script>
 </body>
 </html>
