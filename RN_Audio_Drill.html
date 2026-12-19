@@ -40,6 +40,7 @@
     letter-spacing: 0.03em; white-space: nowrap;
     text-align: center;
   }
+  .card-group-tag { display: none; }
   .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .group-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
   .speed-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
@@ -296,7 +297,7 @@
   <div class="controls">
     <button class="btn btn-secondary" id="skipBtn">Skip →</button>
     <button class="btn btn-warn" id="pauseBtn">Pause</button>
-    <button class="btn btn-secondary" id="stopBtn">Stop</button>
+    <button class="btn btn-secondary" id="stopBtn">↺ Restart</button>
   </div>
 
   <div class="list-panel">
@@ -526,10 +527,7 @@ function advance() {
   clearTimers();
   stopSpeech();
   idx++;
-  if (idx >= deck.length) {
-    showFinish();
-    return;
-  }
+  if (idx >= deck.length) { idx = 0; }  // continuous loop — wrap back to start
   updateProgress();
   updateList();
   showReadPhase(deck[idx]);
@@ -600,12 +598,12 @@ backBtn.addEventListener('click', () => {
   progressFill.style.width = '0%';
 });
 stopBtn.addEventListener('click', () => {
-  clearTimers();
-  stopSpeech();
-  paused = false;
-  drillScreen.classList.add('hidden');
-  startScreen.classList.remove('hidden');
-  progressFill.style.width = '0%';
+  clearTimers(); stopSpeech(); paused = false;
+  pauseBtn.textContent = 'Pause';
+  idx = 0;
+  renderList();
+  updateProgress();
+  showReadPhase(deck[0]);
 });
 
 // Pause audio when tab goes to background, resume when returning

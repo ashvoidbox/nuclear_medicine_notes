@@ -189,7 +189,7 @@
   <div class="controls">
     <button class="btn btn-secondary" id="skipBtn">Skip →</button>
     <button class="btn btn-secondary" id="pauseBtn">Pause</button>
-    <button class="btn btn-danger"    id="stopBtn">Stop</button>
+    <button class="btn btn-secondary" id="stopBtn">↺ Restart</button>
   </div>
   <div class="rn-list-wrap">
     <div class="rn-list-label">Running Order</div>
@@ -273,8 +273,7 @@ const RP_DATA = [
   { name: 'I-123 Ioflupane',      trade: 'DaTscan',              rn: 'I-123',  mechanism: 'Binds dopamine transporter (DAT) in striatum', use: 'Parkinson disease diagnosis', group: 'iodine' },
   { name: 'I-125 Iothalamate',    trade: 'Glofil',               rn: 'I-125',  mechanism: 'Glomerular filtration; not secreted or reabsorbed', use: 'GFR measurement', group: 'iodine' },
   { name: 'I-131 Sodium Iodide',  trade: 'NaI-131',              rn: 'I-131',  mechanism: 'Iodide trapping and organification by thyroid', use: 'Thyroid uptake, imaging, and therapy', group: 'iodine' },
-  { name: 'I-131 MIBG',           trade: 'I-131 MIBG',           rn: 'I-131',  mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Pheochromocytoma and neuroblastoma imaging', group: 'iodine' },
-  { name: 'I-131 Iobenguane',      trade: 'Azedra',               rn: 'I-131',  mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Adrenal gland tumor therapy (pheochromocytoma and neuroblastoma)', group: 'iodine' },
+  { name: 'I-131 MIBG',           trade: 'I-131 MIBG / Azedra',  rn: 'I-131',  mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Imaging of pheochromocytomas and neuroblastomas; therapy of adrenal gland tumors', group: 'iodine' },
   { name: 'I-131 NP-59',          trade: 'Iodomethylnorcholesterol', rn: 'I-131', mechanism: 'Cholesterol analog; taken up by adrenal cortex', use: 'Adrenal cortex imaging', group: 'iodine' },
 
   // ── Therapy Agents ──
@@ -287,13 +286,16 @@ const RP_DATA = [
 
   // ── Other Agents ──
   { name: 'Ga-67 Citrate',        trade: 'Neoscan',              rn: 'Ga-67',  mechanism: 'Iron analog; binds lactoferrin and transferrin at inflammatory/tumor sites', use: 'Soft tissue tumor and infection/inflammation imaging', group: 'other' },
-  { name: 'In-111 DTPA',          trade: 'Indiclor / Pentetate', rn: 'In-111', mechanism: 'Flows with CSF; non-absorbed', use: 'CSF flow and shunt patency imaging', group: 'other' },
+  { name: 'In-111 Chloride',      trade: 'Indiclor',             rn: 'In-111', mechanism: 'Used to radiolabel monoclonal antibodies and peptides', use: 'Labeling agent for OncoScint and Octreoscan', group: 'other' },
+  { name: 'In-111 DTPA',          trade: 'Pentetate',            rn: 'In-111', mechanism: 'Flows with CSF; not absorbed or excreted', use: 'CSF flow and shunt patency imaging', group: 'other' },
   { name: 'In-111 Oxine',         trade: 'Oxyquinoline',         rn: 'In-111', mechanism: 'Lipophilic chelate labels leukocytes and platelets ex vivo', use: 'WBC labeling for infection/inflammation imaging', group: 'other' },
   { name: 'In-111 Pentetreotide', trade: 'Octreoscan',           rn: 'In-111', mechanism: 'Somatostatin receptor binding', use: 'Neuroendocrine tumor imaging (largely replaced by Ga-68 Dotatate)', group: 'other' },
-  { name: 'In-111 Imciromab',     trade: 'Myoscint',             rn: 'In-111', mechanism: 'Anti-myosin monoclonal antibody; binds exposed myosin in necrotic myocytes', use: 'Diagnosis of myocardial necrosis', group: 'other' },
+  { name: 'In-111 Imciromab',     trade: 'Myoscint',             rn: 'In-111', mechanism: 'Monoclonal antibody fragment targeting myosin in necrotic myocardial cells', use: 'Diagnosis of myocardial necrosis', group: 'other' },
   { name: 'In-111 Capromab',      trade: 'ProstaScint',          rn: 'In-111', mechanism: 'Anti-PSMA monoclonal antibody', use: 'Prostate cancer imaging', group: 'other' },
   { name: 'In-111 Satumomab',     trade: 'OncoScint',            rn: 'In-111', mechanism: 'Anti-TAG-72 monoclonal antibody', use: 'Colorectal and ovarian cancer metastatic disease imaging', group: 'other' },
   { name: 'Tl-201 Chloride',      trade: 'Thallous Chloride',    rn: 'Tl-201', mechanism: 'Potassium analog; active transport by Na/K ATPase', use: 'Myocardial perfusion; parathyroid and tumor imaging', group: 'other' },
+  { name: 'Tc-99m Albumin Colloid', trade: 'Microlite',          rn: 'Tc-99m', mechanism: 'Phagocytosis by the reticuloendothelial system', use: 'Imaging of the liver and spleen (no longer on market)', group: 'tc' },
+  { name: 'Tc-99m Nofetumomab',   trade: 'Verluma',              rn: 'Tc-99m', mechanism: 'Monoclonal antibody Fab fragment targeting NR-LU-10 antigen', use: 'Imaging of small cell lung cancer', group: 'tc' },
   { name: 'Xe-133 Gas',           trade: 'Xenon-133',            rn: 'Xe-133', mechanism: 'Inert gas; inhaled and exhaled; diffuses across alveolar membrane', use: 'Pulmonary ventilation imaging', group: 'other' },
   { name: 'Kr-81m Gas',           trade: 'from Rb-81 generator', rn: 'Kr-81m', mechanism: 'Inert gas; inhaled continuously during imaging', use: 'Pulmonary ventilation imaging', group: 'other' },
 ];
@@ -436,7 +438,7 @@ function advance() {
   clearTimers();
   stopAudio();
   idx++;
-  if (idx >= deck.length) { showFinish(); return; }
+  if (idx >= deck.length) { idx = 0; }  // continuous loop — wrap back to start
   updateProgress();
   updateList();
   showCard(deck[idx]);
@@ -500,9 +502,11 @@ backBtn.addEventListener('click', () => {
 });
 stopBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
-  drillScreen.classList.add('hidden');
-  startScreen.classList.remove('hidden');
-  progressFill.style.width = '0%';
+  pauseBtn.textContent = 'Pause';
+  idx = 0;
+  renderList();
+  updateProgress();
+  showCard(deck[0]);
 });
 
 document.addEventListener('visibilitychange', () => {
