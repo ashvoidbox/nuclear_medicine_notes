@@ -126,12 +126,16 @@
   </div>
   <div class="header-controls">
     <select class="group-select" id="groupSelect">
-      <option value="all">All Agents</option>
+      <option value="all" selected>All Agents</option>
       <option value="tc">Tc-99m Agents</option>
       <option value="pet">PET Agents</option>
       <option value="iodine">Iodine Agents</option>
       <option value="therapy">Therapy Agents</option>
       <option value="other">Other Agents</option>
+    </select>
+    <select class="group-select" id="orderSelect">
+      <option value="inorder" selected>In Order</option>
+      <option value="random">Random Order</option>
     </select>
   </div>
 </header>
@@ -164,6 +168,7 @@
   </div>
   <div class="counter" id="counter"></div>
   <div class="controls">
+    <button class="btn btn-secondary" id="backBtn">← Back</button>
     <button class="btn btn-secondary" id="skipBtn">Skip →</button>
     <button class="btn btn-secondary" id="pauseBtn">Pause</button>
     <button class="btn btn-danger"    id="stopBtn">Stop</button>
@@ -300,6 +305,7 @@ const finishScreen  = document.getElementById('finishScreen');
 const quizScreen    = document.getElementById('quizScreen');
 const startBtn      = document.getElementById('startBtn');
 const restartBtn    = document.getElementById('restartBtn');
+const backBtn       = document.getElementById('backBtn');
 const skipBtn       = document.getElementById('skipBtn');
 const pauseBtn      = document.getElementById('pauseBtn');
 const stopBtn       = document.getElementById('stopBtn');
@@ -319,10 +325,11 @@ const finishMsg     = document.getElementById('finishMsg');
 function buildDeck() {
   const g = groupSelect.value;
   const pool = g === 'all' ? [...RP_DATA] : RP_DATA.filter(r => r.group === g);
-  // shuffle
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+  if (document.getElementById('orderSelect').value === 'random') {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
   }
   return pool;
 }
@@ -466,6 +473,13 @@ pauseBtn.addEventListener('click', () => {
     showCard(deck[idx]);
   }
 });
+backBtn.addEventListener('click', () => {
+  clearTimers(); stopAudio(); paused = false;
+  pauseBtn.textContent = 'Pause';
+  drillScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+});
 stopBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
   drillScreen.classList.add('hidden');
@@ -518,7 +532,9 @@ function shuffle(arr) {
 function buildQuiz() {
   const g = groupSelect.value;
   const pool = g === 'all' ? RP_DATA : RP_DATA.filter(r => r.group === g);
-  const source = pool.length >= QUIZ_TOTAL ? pool : RP_DATA;
+  // If group too small, repeat pool to fill 10 questions (stay within selected group)
+  const source = pool.length >= QUIZ_TOTAL ? pool
+    : [...pool, ...pool, ...pool].slice(0, QUIZ_TOTAL);
   const picked = shuffle(source).slice(0, QUIZ_TOTAL);
 
   quizQuestions = picked.map(rp => {
