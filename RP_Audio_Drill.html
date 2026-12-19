@@ -26,6 +26,8 @@
   }
   .header-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+  .home-btn { background: rgba(255,255,255,0.08); border: 1px solid #334155; border-radius: 7px; color: #94a3b8; font-size: 1rem; font-weight: 600; padding: 5px 10px; text-decoration: none; -webkit-tap-highlight-color: transparent; min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; }
+  .home-btn:active { background: rgba(255,255,255,0.15); }
   .header-controls { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
   /* Badge — above the title, centered */
   .group-badge {
@@ -137,6 +139,7 @@
   <span class="group-badge" id="groupBadge">All Agents</span>
   <div class="header-top">
     <div class="header-left">
+      <a class="home-btn" href="index.html">⌂ Home</a>
       <h1>RP Audio Drill</h1>
     </div>
     <div class="header-controls">

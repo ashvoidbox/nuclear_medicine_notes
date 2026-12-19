@@ -67,9 +67,19 @@
       border-color: #7c5cd8;
     }
 
+    .card-icon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
     .card-icon {
       font-size: 1.6rem;
       line-height: 1;
+    }
+    .card-icon-speaker {
+      font-size: 1.3rem;
+      line-height: 1;
+      opacity: 0.55;
     }
     .card-title {
       font-size: 1rem;
@@ -132,7 +142,10 @@
   <div class="cards">
 
     <a class="card" href="RP_Audio_Drill.html">
-      <div class="card-icon">💊</div>
+      <div class="card-icon-row">
+        <div class="card-icon">💊</div>
+        <div class="card-icon-speaker">🔊</div>
+      </div>
       <div class="card-title">Radiopharmaceutical Audio Drill</div>
       <div class="card-subtitle">Mechanism · Radionuclide · Trade Name · Clinical Use — all 55 agents, grouped by category</div>
       <div class="card-meta">
@@ -143,7 +156,10 @@
     </a>
 
     <a class="card" href="RN_Audio_Drill.html">
-      <div class="card-icon">🔊</div>
+      <div class="card-icon-row">
+        <div class="card-icon">⚛️</div>
+        <div class="card-icon-speaker">🔊</div>
+      </div>
       <div class="card-title">Radionuclide Audio Drill</div>
       <div class="card-subtitle">Half-Life · Energy · Decay Mode · Use — read aloud, then recall from memory · SPECT · PET · Therapy · Calibration</div>
       <div class="card-meta">

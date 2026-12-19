@@ -14,6 +14,9 @@
     background: #0f172a;
     color: #f1f5f9;
     min-height: 100svh;
+    /* Scrollable page — required on iOS so content below fold is reachable */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* ── Header ── */
@@ -28,6 +31,8 @@
   }
   .header-top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
   header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; letter-spacing: 0.01em; flex-shrink: 0; }
+  .home-btn { background: rgba(255,255,255,0.08); border: 1px solid #334155; border-radius: 7px; color: #94a3b8; font-size: 1rem; font-weight: 600; padding: 5px 10px; text-decoration: none; -webkit-tap-highlight-color: transparent; min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; }
+  .home-btn:active { background: rgba(255,255,255,0.15); }
   .group-badge {
     background: #16a34a; color: #fff;
     font-size: 1rem; font-weight: 800;
@@ -49,7 +54,10 @@
     flex-direction: column;
     align-items: center;
     padding: 24px 20px;
+    /* Safe-area inset applied only here, not again inside .controls */
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    padding-left: calc(20px + env(safe-area-inset-left));
+    padding-right: calc(20px + env(safe-area-inset-right));
     gap: 20px;
   }
 
@@ -88,9 +96,8 @@
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    padding: 0 0 12px;
-    /* iPhone home-indicator clearance */
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    /* No extra safe-area here — the parent .stage already handles it */
+    padding-bottom: 4px;
   }
   .btn {
     border: none;
@@ -133,6 +140,8 @@
     align-items: center;
     padding: 40px 24px;
     padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
     gap: 20px;
     text-align: center;
   }
@@ -149,6 +158,8 @@
     align-items: center;
     padding: 80px 24px;
     padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
     gap: 16px;
     text-align: center;
   }
@@ -164,6 +175,8 @@
     align-items: center;
     padding: 32px 24px;
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    padding-left: calc(24px + env(safe-area-inset-left));
+    padding-right: calc(24px + env(safe-area-inset-right));
     gap: 20px;
   }
   .quiz-header { width: 100%; max-width: 480px; display: flex; justify-content: space-between; align-items: center; }
@@ -230,7 +243,10 @@
 <header>
   <span class="group-badge" id="groupBadge">All Groups</span>
   <div class="header-top">
-    <h1>⚛ Radionuclide Audio Drill</h1>
+    <div class="header-left">
+      <a class="home-btn" href="index.html">⌂ Home</a>
+      <h1>⚛ Radionuclide Audio Drill</h1>
+    </div>
     <div class="header-right">
       <select class="group-select" id="groupSelect">
         <option value="all" selected>All Groups</option>
@@ -457,7 +473,13 @@ const RN_AUDIO = {
 
 function playAudio(src, onEnd) {
   stopSpeech();
-  currentAudio = new Audio(src);
+  // Use createElement (not new Audio) so we can set playsinline —
+  // required on iOS to prevent audio from hijacking the lock-screen media player
+  currentAudio = document.createElement('audio');
+  currentAudio.setAttribute('playsinline', '');
+  currentAudio.setAttribute('webkit-playsinline', '');
+  currentAudio.preload = 'auto';
+  currentAudio.src = src;
   currentAudio.onended = onEnd || null;
   currentAudio.onerror = onEnd || null;
   currentAudio.play().catch(() => { if (onEnd) onEnd(); });
