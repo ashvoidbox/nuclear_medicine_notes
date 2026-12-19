@@ -20,18 +20,22 @@
   header {
     background: #1e293b;
     border-bottom: 1px solid #334155;
-    padding: 14px 20px;
-    padding-top: calc(14px + env(safe-area-inset-top));
+    padding: 10px 20px 14px;
+    padding-top: calc(10px + env(safe-area-inset-top));
     padding-left: calc(20px + env(safe-area-inset-left));
     padding-right: calc(20px + env(safe-area-inset-right));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0;
   }
-  header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; letter-spacing: 0.01em; }
-  .header-right { display: flex; align-items: center; gap: 10px; }
+  .header-top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; letter-spacing: 0.01em; flex-shrink: 0; }
+  .group-badge {
+    background: #16a34a; color: #fff;
+    font-size: 1rem; font-weight: 800;
+    padding: 6px 20px; border-radius: 8px;
+    letter-spacing: 0.03em; white-space: nowrap;
+    text-align: center;
+  }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
   .group-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
   .speed-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; }
 
@@ -66,12 +70,11 @@
   .tag-therapy { background: #be123c; color: #fecdd3; }
   .tag-cal   { background: #166534; color: #bbf7d0; }
 
-  .card-facts { width: 100%; margin-top: 8px; display: flex; flex-direction: column; gap: 0; }
-  .fact-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #334155; font-size: 0.9rem; }
-  .fact-row:last-child { border-bottom: none; }
-  .fact-key { color: #94a3b8; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-  .fact-val { color: #f1f5f9; font-weight: 500; text-align: right; }
-  .fact-decay { margin-top: 10px; text-align: center; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #3b82f6; }
+  .card-facts { width: 100%; margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+  .fact-row { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid #253347; padding-bottom: 10px; }
+  .fact-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .fact-key { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
+  .fact-val { color: #f1f5f9; font-weight: 500; font-size: 0.95rem; line-height: 1.4; }
 
   /* recall overlay */
 
@@ -225,15 +228,22 @@
 <body>
 
 <header>
-  <h1>⚛ Radionuclide Audio Drill</h1>
-  <div class="header-right">
-    <select class="group-select" id="groupSelect">
-      <option value="all">All Groups</option>
-      <option value="pet" selected>PET Agents Only</option>
-      <option value="spect">SPECT Agents Only</option>
-      <option value="therapy">Therapy Agents Only</option>
-      <option value="cal">Calibration Sources Only</option>
-    </select>
+  <span class="group-badge" id="groupBadge">All Groups</span>
+  <div class="header-top">
+    <h1>⚛ Radionuclide Audio Drill</h1>
+    <div class="header-right">
+      <select class="group-select" id="groupSelect">
+        <option value="all" selected>All Groups</option>
+        <option value="pet">PET Agents Only</option>
+        <option value="spect">SPECT Agents Only</option>
+        <option value="therapy">Therapy Agents Only</option>
+        <option value="cal">Calibration Sources Only</option>
+      </select>
+      <select class="group-select" id="orderSelect">
+        <option value="inorder" selected>In Order</option>
+        <option value="random">Random Order</option>
+      </select>
+    </div>
   </div>
 </header>
 
@@ -277,6 +287,7 @@
     <div class="list-title">Running Order</div>
     <div class="rn-list" id="rnList"></div>
   </div>
+  <button class="btn btn-secondary" id="backBtn" style="width:100%; max-width:480px; margin-top:4px;">Main Menu</button>
 </div>
 
 <!-- FINISH SCREEN -->
@@ -356,6 +367,7 @@ const drillScreen  = document.getElementById('drillScreen');
 const finishScreen = document.getElementById('finishScreen');
 const startBtn     = document.getElementById('startBtn');
 const restartBtn   = document.getElementById('restartBtn');
+const backBtn      = document.getElementById('backBtn');
 const skipBtn      = document.getElementById('skipBtn');
 const pauseBtn     = document.getElementById('pauseBtn');
 const stopBtn      = document.getElementById('stopBtn');
@@ -374,7 +386,14 @@ const finishMsg    = document.getElementById('finishMsg');
 // ── Build deck ────────────────────────────────────────────────────────────────
 function buildDeck() {
   const g = groupSelect.value;
-  return g === 'all' ? [...RN_DATA] : RN_DATA.filter(r => r.group === g);
+  const pool = g === 'all' ? [...RN_DATA] : RN_DATA.filter(r => r.group === g);
+  if (document.getElementById('orderSelect').value === 'random') {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  }
+  return pool;
 }
 
 // ── Render list ───────────────────────────────────────────────────────────────
@@ -551,6 +570,13 @@ pauseBtn.addEventListener('click', () => {
   }
 });
 
+backBtn.addEventListener('click', () => {
+  clearTimers(); stopSpeech(); paused = false;
+  pauseBtn.textContent = 'Pause';
+  drillScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+});
 stopBtn.addEventListener('click', () => {
   clearTimers();
   stopSpeech();
@@ -592,10 +618,11 @@ function shuffle(arr) {
 }
 
 function buildQuiz() {
-  const pool = groupSelect.value === 'all'
-    ? RN_DATA
-    : RN_DATA.filter(r => r.group === groupSelect.value);
-  const source = pool.length >= QUIZ_TOTAL ? pool : RN_DATA; // fall back to all if group too small
+  const g = groupSelect.value;
+  const pool = g === 'all' ? RN_DATA : RN_DATA.filter(r => r.group === g);
+  // If group is too small for 10 questions, repeat the pool to fill
+  const source = pool.length >= QUIZ_TOTAL ? pool
+    : [...pool, ...pool, ...pool].slice(0, QUIZ_TOTAL);
   const picked = shuffle(source).slice(0, QUIZ_TOTAL);
 
   quizQuestions = picked.map(rn => {
@@ -714,6 +741,17 @@ quizAgainBtn.addEventListener('click', showQuizScreen);
 quizExitBtn.addEventListener('click', exitQuiz);
 quizStopBtn.addEventListener('click', exitQuiz);
 
+// ── Group badge ───────────────────────────────────────────────────────────────
+const groupBadge = document.getElementById('groupBadge');
+const GROUP_LABELS = {
+  all: 'All Groups', pet: 'PET Agents', spect: 'SPECT Agents',
+  therapy: 'Therapy Agents', cal: 'Calibration Sources'
+};
+function updateBadge() {
+  groupBadge.textContent = GROUP_LABELS[groupSelect.value] || groupSelect.value;
+}
+groupSelect.addEventListener('change', updateBadge);
+updateBadge();
 </script>
 </body>
 </html>
