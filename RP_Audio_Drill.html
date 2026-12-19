@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RP Drill">
+<title>Radiopharmaceutical Audio Drill</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100svh; }
+
+  /* ── Header ── */
+  header {
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+    padding: 14px 20px;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-left: calc(20px + env(safe-area-inset-left));
+    padding-right: calc(20px + env(safe-area-inset-right));
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .home-btn { background: rgba(255,255,255,0.08); border: 1px solid #334155; border-radius: 7px; color: #94a3b8; font-size: 0.8rem; font-weight: 600; padding: 6px 12px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  header h1 { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+  .header-controls { display: flex; gap: 8px; align-items: center; }
+  .group-select { background: #334155; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9; font-size: 0.82rem; padding: 6px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 44px; }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap { height: 3px; background: #1e293b; }
+  .progress-bar-fill { height: 3px; background: #7c5cd8; transition: width 0.4s; }
+
+  /* ── Stage ── */
+  .stage { display: flex; flex-direction: column; align-items: center; padding: 24px 20px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); gap: 20px; }
+
+  /* ── Card ── */
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 28px 24px; width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: border-color 0.3s; }
+  .card.phase-read { border-color: #7c5cd8; }
+  .card-name { font-size: 1.3rem; font-weight: 800; color: #f1f5f9; text-align: center; line-height: 1.3; }
+  .card-trade { font-size: 0.85rem; color: #94a3b8; font-style: italic; text-align: center; }
+  .card-group-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: 4px; margin-top: 2px; }
+  .tag-tc    { background: #1e3a5f; color: #60a5fa; }
+  .tag-pet   { background: #1a3326; color: #4ade80; }
+  .tag-iodine{ background: #3b1f1f; color: #fca5a5; }
+  .tag-other { background: #2d1f3b; color: #c4b5fd; }
+  .tag-therapy{ background: #1f2d1f; color: #86efac; }
+  .card-facts { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .fact-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
+  .fact-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .fact-key { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #64748b; white-space: nowrap; padding-top: 2px; }
+  .fact-val { color: #f1f5f9; font-weight: 500; text-align: right; font-size: 0.9rem; }
+
+  /* ── Controls ── */
+  .controls { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .btn { border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; padding: 13px 26px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: opacity 0.15s, transform 0.1s; }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary   { background: #7c5cd8; color: #fff; }
+  .btn-secondary { background: #334155; color: #f1f5f9; }
+  .btn-danger    { background: #7f1d1d; color: #fca5a5; }
+
+  /* ── Running order list ── */
+  .rn-list-wrap { width: 100%; max-width: 480px; }
+  .rn-list-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; margin-bottom: 6px; }
+  .rn-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+  .rn-list-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; font-size: 0.82rem; color: #64748b; background: #1e293b; }
+  .rn-list-item.done    { color: #334155; text-decoration: line-through; }
+  .rn-list-item.current { background: #2e1f4f; color: #c4b5fd; font-weight: 600; }
+  .li-trade { font-size: 0.75rem; color: #475569; font-style: italic; }
+
+  /* ── Counter ── */
+  .counter { font-size: 0.82rem; color: #64748b; text-align: center; }
+  .phase-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #7c5cd8; }
+
+  /* ── Start / Finish screens ── */
+  .start-screen, .finish-screen {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 40px 24px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    gap: 20px; text-align: center;
+  }
+  .start-screen h2, .finish-screen h2 { font-size: 1.5rem; font-weight: 800; }
+  .finish-screen h2 { color: #22c55e; }
+  .start-screen p, .finish-screen p { font-size: 0.95rem; color: #94a3b8; max-width: 400px; line-height: 1.65; }
+  .instructions { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px 20px; max-width: 420px; text-align: left; }
+  .instructions li { font-size: 0.88rem; color: #94a3b8; margin-bottom: 8px; line-height: 1.55; padding-left: 4px; }
+  .instructions li strong { color: #f1f5f9; }
+
+  .hidden { display: none !important; }
+
+  /* ── Quiz screen ── */
+  .quiz-screen { display: flex; flex-direction: column; align-items: center; padding: 32px 24px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); gap: 20px; }
+  .quiz-header { width: 100%; max-width: 480px; display: flex; justify-content: space-between; align-items: center; }
+  .quiz-score    { font-size: 0.85rem; color: #64748b; font-weight: 600; }
+  .quiz-progress { font-size: 0.85rem; color: #64748b; }
+  .quiz-card { width: 100%; max-width: 480px; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .quiz-category { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #475569; }
+  .quiz-question { font-size: 1.05rem; font-weight: 700; color: #f1f5f9; line-height: 1.4; }
+  .quiz-choices  { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .quiz-choice {
+    background: #0f172a; border: 2px solid #334155; border-radius: 10px;
+    padding: 13px 16px; font-size: 0.88rem; color: #f1f5f9; text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+    -webkit-user-select: none; user-select: none; min-height: 44px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quiz-choice.correct { border-color: #22c55e; background: #052e16; color: #4ade80; pointer-events: none; }
+  .quiz-choice.wrong   { border-color: #ef4444; background: #2d0a0a; color: #fca5a5; pointer-events: none; }
+  .quiz-choice.reveal  { border-color: #22c55e; background: #052e16; color: #4ade80; pointer-events: none; }
+  .quiz-choice.locked  { pointer-events: none; }
+  .quiz-feedback { font-size: 0.88rem; font-weight: 600; min-height: 20px; text-align: center; }
+  .quiz-feedback.ok  { color: #4ade80; }
+  .quiz-feedback.bad { color: #f87171; }
+  .quiz-result { width: 100%; max-width: 480px; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 32px 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .quiz-result h3 { font-size: 1.4rem; font-weight: 800; color: #f1f5f9; }
+  .score-big { font-size: 2.8rem; font-weight: 800; color: #7c5cd8; line-height: 1; }
+  .quiz-result p { font-size: 0.9rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a class="home-btn" href="index.html">← Home</a>
+    <h1>RP Audio Drill</h1>
+  </div>
+  <div class="header-controls">
+    <select class="group-select" id="groupSelect">
+      <option value="all">All Agents</option>
+      <option value="tc">Tc-99m Agents</option>
+      <option value="pet">PET Agents</option>
+      <option value="iodine">Iodine Agents</option>
+      <option value="therapy">Therapy Agents</option>
+      <option value="other">Other Agents</option>
+    </select>
+  </div>
+</header>
+
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+
+<!-- START SCREEN -->
+<div class="start-screen" id="startScreen">
+  <h2>RP Audio Drill</h2>
+  <p>Each radiopharmaceutical plays through automatically — read along and listen. Use Quick Quiz after to test recall.</p>
+  <div class="instructions">
+    <ul>
+      <li>Facts display on screen and are read aloud. Follow along.</li>
+      <li>Drill runs continuously. Use <strong>Quick Quiz</strong> after to test yourself.</li>
+      <li>Select a group above, then tap <strong>Begin Drill</strong>.</li>
+    </ul>
+  </div>
+  <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">Begin Drill</button>
+  <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
+</div>
+
+<!-- DRILL SCREEN -->
+<div class="stage hidden" id="drillScreen">
+  <div class="phase-label" id="phaseLabel">Reading</div>
+  <div class="card phase-read" id="mainCard">
+    <div class="card-name" id="cardName"></div>
+    <div class="card-trade" id="cardTrade"></div>
+    <span class="card-group-tag" id="cardTag"></span>
+    <div class="card-facts" id="cardFacts"></div>
+  </div>
+  <div class="counter" id="counter"></div>
+  <div class="controls">
+    <button class="btn btn-secondary" id="skipBtn">Skip →</button>
+    <button class="btn btn-secondary" id="pauseBtn">Pause</button>
+    <button class="btn btn-danger"    id="stopBtn">Stop</button>
+  </div>
+  <div class="rn-list-wrap">
+    <div class="rn-list-label">Running Order</div>
+    <div class="rn-list" id="rnList"></div>
+  </div>
+</div>
+
+<!-- FINISH SCREEN -->
+<div class="finish-screen hidden" id="finishScreen">
+  <h2>Drill Complete ✓</h2>
+  <p id="finishMsg"></p>
+  <button class="btn btn-primary"    id="restartBtn"      style="font-size:1rem; padding:14px 36px;">Run Again</button>
+  <button class="btn btn-secondary"  id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="quiz-screen hidden" id="quizScreen">
+  <div class="quiz-header">
+    <div class="quiz-score"    id="quizScore">Score: 0 / 0</div>
+    <div class="quiz-progress" id="quizProgress">Q 1 of 10</div>
+  </div>
+  <div class="quiz-card" id="quizCard">
+    <div class="quiz-category" id="quizCategory"></div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-choices"  id="quizChoices"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  </div>
+  <div class="quiz-result hidden" id="quizResult">
+    <h3>Quiz Complete</h3>
+    <div class="score-big" id="quizFinalScore"></div>
+    <p id="quizResultMsg"></p>
+    <button class="btn btn-primary"   id="quizAgainBtn" style="font-size:1rem; padding:14px 36px; margin-top:8px;">Try Again</button>
+    <button class="btn btn-secondary" id="quizExitBtn"  style="font-size:1rem; padding:14px 36px;">Back to Drill</button>
+  </div>
+  <button class="btn btn-secondary hidden" id="quizNextBtn" style="width:100%; max-width:480px;">Next →</button>
+  <button class="btn btn-secondary"        id="quizStopBtn" style="width:100%; max-width:480px; margin-top:4px;">Exit Quiz</button>
+</div>
+
+<script>
+// ── Radiopharmaceutical Data ──────────────────────────────────────────────────
+const RP_DATA = [
+  // ── Tc-99m Agents ──
+  { name: 'Tc-99m Pertechnetate', trade: 'Sodium Pertechnetate', rn: 'Tc-99m', mechanism: 'Ionic mimicry of iodide; trapped not organified', use: 'Thyroid, salivary glands, ectopic gastric mucosa, dacryocystography, cystography', group: 'tc' },
+  { name: 'Tc-99m MDP',           trade: 'Medronate',            rn: 'Tc-99m', mechanism: 'Chemisorption onto hydroxyapatite crystal surface', use: 'Bone imaging', group: 'tc' },
+  { name: 'Tc-99m HDP',           trade: 'Osteoscan HDP',        rn: 'Tc-99m', mechanism: 'Chemisorption onto hydroxyapatite crystal surface', use: 'Bone imaging', group: 'tc' },
+  { name: 'Tc-99m MAA',           trade: 'Pulmolite / Macrotec', rn: 'Tc-99m', mechanism: 'Capillary blockade in pulmonary arterioles', use: 'Pulmonary perfusion imaging', group: 'tc' },
+  { name: 'Tc-99m DTPA',          trade: 'Techneplex',           rn: 'Tc-99m', mechanism: 'Glomerular filtration; non-reabsorbed', use: 'Renal function and GFR; radioaerosol ventilation imaging', group: 'tc' },
+  { name: 'Tc-99m MAG3',          trade: 'Technescan MAG3',      rn: 'Tc-99m', mechanism: 'Tubular secretion (proximal tubule)', use: 'Renal imaging; preferred in poor renal function', group: 'tc' },
+  { name: 'Tc-99m DMSA',          trade: 'Succimer',             rn: 'Tc-99m', mechanism: 'Tubular binding — cortical fixation', use: 'Renal cortex imaging; scarring and function', group: 'tc' },
+  { name: 'Tc-99m Gluceptate',    trade: 'Glucoscan',            rn: 'Tc-99m', mechanism: 'Glomerular filtration and tubular binding', use: 'Renal imaging; also brain imaging', group: 'tc' },
+  { name: 'Tc-99m Sestamibi',     trade: 'Cardiolite / Miraluma', rn: 'Tc-99m', mechanism: 'Passive diffusion; retained by mitochondria via membrane potential', use: 'Myocardial perfusion; breast tumor imaging', group: 'tc' },
+  { name: 'Tc-99m Tetrofosmin',   trade: 'Myoview',              rn: 'Tc-99m', mechanism: 'Passive diffusion; retained by mitochondria', use: 'Myocardial perfusion imaging', group: 'tc' },
+  { name: 'Tc-99m Teboroxime',    trade: 'Cardiotec',            rn: 'Tc-99m', mechanism: 'Passive diffusion; rapid washout', use: 'Myocardial perfusion imaging', group: 'tc' },
+  { name: 'Tc-99m Pyrophosphate', trade: 'PYP',                  rn: 'Tc-99m', mechanism: 'Binds calcium deposits in necrotic myocardium', use: 'Avid infarct imaging; cardiac amyloidosis', group: 'tc' },
+  { name: 'Tc-99m RBCs',          trade: 'Ultratag',             rn: 'Tc-99m', mechanism: 'In vitro labeling of red blood cells', use: 'GI bleed detection; cardiac blood pool imaging', group: 'tc' },
+  { name: 'Tc-99m Sulfur Colloid', trade: 'SC',                  rn: 'Tc-99m', mechanism: 'Phagocytosis by Kupffer cells / RES', use: 'Liver/spleen RES imaging; gastric emptying; GI bleed', group: 'tc' },
+  { name: 'Tc-99m Mebrofenin',    trade: 'Choletec',             rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary (HIDA) imaging; best in high bilirubin', group: 'tc' },
+  { name: 'Tc-99m Disofenin',     trade: 'Hepatolite (DISIDA)',  rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary imaging', group: 'tc' },
+  { name: 'Tc-99m Lidofenin',     trade: 'Technescan HIDA',      rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary imaging', group: 'tc' },
+  { name: 'Tc-99m HMPAO',         trade: 'Ceretec',              rn: 'Tc-99m', mechanism: 'Lipophilic; crosses BBB, converts to hydrophilic form and is trapped', use: 'Cerebral perfusion imaging; WBC labeling', group: 'tc' },
+  { name: 'Tc-99m ECD',           trade: 'Neurolite',            rn: 'Tc-99m', mechanism: 'Lipophilic; crosses BBB, enzymatically cleaved and trapped', use: 'Cerebral perfusion imaging', group: 'tc' },
+  { name: 'Tc-99m HSA',           trade: 'Human Serum Albumin',  rn: 'Tc-99m', mechanism: 'Remains in vascular space', use: 'Cardiac chamber imaging; blood pool studies', group: 'tc' },
+  { name: 'Tc-99m Tilmanocept',   trade: 'Lymphoseek',           rn: 'Tc-99m', mechanism: 'Binds mannose receptors on macrophages in lymph nodes', use: 'Lymphatic mapping / sentinel node imaging', group: 'tc' },
+  { name: 'Tc-99m Arcitumomab',   trade: 'CEA-Scan',             rn: 'Tc-99m', mechanism: 'Anti-CEA monoclonal antibody fragment', use: 'Colorectal cancer imaging', group: 'tc' },
+  { name: 'Tc-99m Depreotide',    trade: 'Neotect',              rn: 'Tc-99m', mechanism: 'Somatostatin receptor binding', use: 'Somatostatin receptor-bearing pulmonary masses', group: 'tc' },
+  { name: 'Tc-99m Apcitide',      trade: 'AcuTect',              rn: 'Tc-99m', mechanism: 'Binds GP IIb/IIIa receptors on activated platelets', use: 'DVT peptide imaging', group: 'tc' },
+
+  // ── PET Agents ──
+  { name: 'F-18 FDG',             trade: 'Fluorodeoxyglucose',   rn: 'F-18',   mechanism: 'Glucose analog; phosphorylated and trapped in metabolically active cells', use: 'Oncology PET; most common PET agent', group: 'pet' },
+  { name: 'F-18 Sodium Fluoride', trade: 'NaF',                  rn: 'F-18',   mechanism: 'Chemisorption onto hydroxyapatite; faster than MDP', use: 'Bone PET; malignant skeletal disease', group: 'pet' },
+  { name: 'F-18 Fluciclovine',    trade: 'Axumin',               rn: 'F-18',   mechanism: 'Amino acid analog; uptake by amino acid transporters', use: 'Prostate cancer recurrence detection (elevated PSA)', group: 'pet' },
+  { name: 'F-18 Florbetapir',     trade: 'Amyvid',               rn: 'F-18',   mechanism: 'Binds amyloid beta plaques in brain', use: 'Amyloid PET; Alzheimer detection', group: 'pet' },
+  { name: 'F-18 Florbetaben',     trade: 'Neuraceq',             rn: 'F-18',   mechanism: 'Binds amyloid beta plaques in brain', use: 'Amyloid neuritic plaque estimation', group: 'pet' },
+  { name: 'F-18 Flutemetamol',    trade: 'Vizamyl',              rn: 'F-18',   mechanism: 'Binds amyloid beta plaques in brain', use: 'Amyloid neuritic plaque estimation', group: 'pet' },
+  { name: 'Ga-68 Dotatate',       trade: 'Netspot',              rn: 'Ga-68',  mechanism: 'Somatostatin receptor (SSTR2) binding', use: 'Neuroendocrine tumor PET; replaces In-111 Octreoscan', group: 'pet' },
+  { name: 'Rb-82',                trade: 'Cardio-Gen-82',        rn: 'Rb-82',  mechanism: 'Potassium analog; active transport by Na/K ATPase', use: 'Myocardial perfusion PET', group: 'pet' },
+
+  // ── Iodine Agents ──
+  { name: 'I-123 Sodium Iodide',  trade: 'NaI-123',              rn: 'I-123',  mechanism: 'Iodide trapping and organification by thyroid', use: 'Thyroid imaging and uptake studies', group: 'iodine' },
+  { name: 'I-123 Ioflupane',      trade: 'DaTscan',              rn: 'I-123',  mechanism: 'Binds dopamine transporter (DAT) in striatum', use: 'Parkinson disease diagnosis', group: 'iodine' },
+  { name: 'I-125 Iothalamate',    trade: 'Glofil',               rn: 'I-125',  mechanism: 'Glomerular filtration; not secreted or reabsorbed', use: 'GFR measurement', group: 'iodine' },
+  { name: 'I-131 Sodium Iodide',  trade: 'NaI-131',              rn: 'I-131',  mechanism: 'Iodide trapping and organification by thyroid', use: 'Thyroid uptake, imaging, and therapy', group: 'iodine' },
+  { name: 'I-131 MIBG',           trade: 'I-131 MIBG',           rn: 'I-131',  mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Pheochromocytoma and neuroblastoma imaging', group: 'iodine' },
+  { name: 'I-131 Iobenguane',      trade: 'Azedra',               rn: 'I-131',  mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Adrenal gland tumor therapy (pheochromocytoma and neuroblastoma)', group: 'iodine' },
+  { name: 'I-131 NP-59',          trade: 'Iodomethylnorcholesterol', rn: 'I-131', mechanism: 'Cholesterol analog; taken up by adrenal cortex', use: 'Adrenal cortex imaging', group: 'iodine' },
+
+  // ── Therapy Agents ──
+  { name: 'Lu-177 Dotatate',      trade: 'Lutathera',            rn: 'Lu-177', mechanism: 'Somatostatin receptor binding; beta emitter delivers local radiation', use: 'Gastroenteropancreatic neuroendocrine tumor therapy (PRRT)', group: 'therapy' },
+  { name: 'Ra-223 Dichloride',    trade: 'Xofigo',               rn: 'Ra-223', mechanism: 'Calcium mimetic; alpha emitter deposits in bone metastases', use: 'Prostate cancer bone metastases therapy', group: 'therapy' },
+  { name: 'Y-90 Microspheres',    trade: 'TheraSphere / SIR-Spheres', rn: 'Y-90', mechanism: 'Microspheres lodge in hepatic arterioles; beta emitter', use: 'Liver cancer radioembolization', group: 'therapy' },
+  { name: 'Sm-153 EDTMP',         trade: 'Quadramet',            rn: 'Sm-153', mechanism: 'Phosphonate complex; chemisorption onto bone', use: 'Palliative treatment of bone pain from skeletal metastases', group: 'therapy' },
+  { name: 'Sr-89 Chloride',       trade: 'Metastron',            rn: 'Sr-89',  mechanism: 'Calcium mimetic; incorporated into bone at sites of osteoblastic activity', use: 'Palliative treatment of bone pain from skeletal metastases', group: 'therapy' },
+  { name: 'P-32 Chromic Phosphate', trade: 'Phosphocol P32',     rn: 'P-32',   mechanism: 'Colloidal suspension; remains at site of injection', use: 'Intracavitary malignancy therapy', group: 'therapy' },
+
+  // ── Other Agents ──
+  { name: 'Ga-67 Citrate',        trade: 'Neoscan',              rn: 'Ga-67',  mechanism: 'Iron analog; binds lactoferrin and transferrin at inflammatory/tumor sites', use: 'Soft tissue tumor and infection/inflammation imaging', group: 'other' },
+  { name: 'In-111 DTPA',          trade: 'Indiclor / Pentetate', rn: 'In-111', mechanism: 'Flows with CSF; non-absorbed', use: 'CSF flow and shunt patency imaging', group: 'other' },
+  { name: 'In-111 Oxine',         trade: 'Oxyquinoline',         rn: 'In-111', mechanism: 'Lipophilic chelate labels leukocytes and platelets ex vivo', use: 'WBC labeling for infection/inflammation imaging', group: 'other' },
+  { name: 'In-111 Pentetreotide', trade: 'Octreoscan',           rn: 'In-111', mechanism: 'Somatostatin receptor binding', use: 'Neuroendocrine tumor imaging (largely replaced by Ga-68 Dotatate)', group: 'other' },
+  { name: 'In-111 Imciromab',     trade: 'Myoscint',             rn: 'In-111', mechanism: 'Anti-myosin monoclonal antibody; binds exposed myosin in necrotic myocytes', use: 'Diagnosis of myocardial necrosis', group: 'other' },
+  { name: 'In-111 Capromab',      trade: 'ProstaScint',          rn: 'In-111', mechanism: 'Anti-PSMA monoclonal antibody', use: 'Prostate cancer imaging', group: 'other' },
+  { name: 'In-111 Satumomab',     trade: 'OncoScint',            rn: 'In-111', mechanism: 'Anti-TAG-72 monoclonal antibody', use: 'Colorectal and ovarian cancer metastatic disease imaging', group: 'other' },
+  { name: 'Tl-201 Chloride',      trade: 'Thallous Chloride',    rn: 'Tl-201', mechanism: 'Potassium analog; active transport by Na/K ATPase', use: 'Myocardial perfusion; parathyroid and tumor imaging', group: 'other' },
+  { name: 'Xe-133 Gas',           trade: 'Xenon-133',            rn: 'Xe-133', mechanism: 'Inert gas; inhaled and exhaled; diffuses across alveolar membrane', use: 'Pulmonary ventilation imaging', group: 'other' },
+  { name: 'Kr-81m Gas',           trade: 'from Rb-81 generator', rn: 'Kr-81m', mechanism: 'Inert gas; inhaled continuously during imaging', use: 'Pulmonary ventilation imaging', group: 'other' },
+];
+
+const TAG_CLASSES = { tc: 'tag-tc', pet: 'tag-pet', iodine: 'tag-iodine', therapy: 'tag-therapy', other: 'tag-other' };
+const TAG_LABELS  = { tc: 'Tc-99m', pet: 'PET', iodine: 'Iodine', therapy: 'Therapy', other: 'Other' };
+
+// ── Audio map ─────────────────────────────────────────────────────────────────
+// Files go in RPWAV/ folder — same naming convention as RNWAV
+// Slugs are sanitized agent names
+function rpSlug(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+const RP_AUDIO = {};
+RP_DATA.forEach(rp => { RP_AUDIO[rp.name] = `RPWAV/${rpSlug(rp.name)}.mp3`; });
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let deck = [];
+let idx = 0;
+let paused = false;
+let phaseTimeout = null;
+let currentAudio = null;
+
+// ── Elements ──────────────────────────────────────────────────────────────────
+const startScreen   = document.getElementById('startScreen');
+const drillScreen   = document.getElementById('drillScreen');
+const finishScreen  = document.getElementById('finishScreen');
+const quizScreen    = document.getElementById('quizScreen');
+const startBtn      = document.getElementById('startBtn');
+const restartBtn    = document.getElementById('restartBtn');
+const skipBtn       = document.getElementById('skipBtn');
+const pauseBtn      = document.getElementById('pauseBtn');
+const stopBtn       = document.getElementById('stopBtn');
+const progressFill  = document.getElementById('progressFill');
+const phaseLabel    = document.getElementById('phaseLabel');
+const mainCard      = document.getElementById('mainCard');
+const cardName      = document.getElementById('cardName');
+const cardTrade     = document.getElementById('cardTrade');
+const cardTag       = document.getElementById('cardTag');
+const cardFacts     = document.getElementById('cardFacts');
+const counter       = document.getElementById('counter');
+const rnList        = document.getElementById('rnList');
+const groupSelect   = document.getElementById('groupSelect');
+const finishMsg     = document.getElementById('finishMsg');
+
+// ── Build deck ────────────────────────────────────────────────────────────────
+function buildDeck() {
+  const g = groupSelect.value;
+  const pool = g === 'all' ? [...RP_DATA] : RP_DATA.filter(r => r.group === g);
+  // shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
+
+// ── Render list ───────────────────────────────────────────────────────────────
+function renderList() {
+  rnList.innerHTML = '';
+  deck.forEach((rp, i) => {
+    const el = document.createElement('div');
+    el.className = 'rn-list-item' + (i < idx ? ' done' : i === idx ? ' current' : '');
+    el.id = 'li-' + i;
+    el.innerHTML = `<span>${rp.name}</span><span class="li-trade">${rp.trade}</span>`;
+    rnList.appendChild(el);
+  });
+  scrollListToCurrent();
+}
+
+function updateList() {
+  deck.forEach((_, i) => {
+    const el = document.getElementById('li-' + i);
+    if (!el) return;
+    el.className = 'rn-list-item' + (i < idx ? ' done' : i === idx ? ' current' : '');
+  });
+  scrollListToCurrent();
+}
+
+function scrollListToCurrent() {
+  const el = document.getElementById('li-' + idx);
+  if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ── Progress ──────────────────────────────────────────────────────────────────
+function updateProgress() {
+  progressFill.style.width = (deck.length ? (idx / deck.length) * 100 : 0) + '%';
+  counter.textContent = deck.length ? `Card ${idx + 1} of ${deck.length}` : '';
+}
+
+// ── Audio ─────────────────────────────────────────────────────────────────────
+function playAudio(src, onEnd) {
+  stopAudio();
+  currentAudio = new Audio(src);
+  currentAudio.onended = onEnd || null;
+  currentAudio.onerror = onEnd || null;
+  currentAudio.play().catch(() => { if (onEnd) onEnd(); });
+}
+
+function stopAudio() {
+  if (currentAudio) {
+    currentAudio.onended = null;
+    currentAudio.onerror = null;
+    currentAudio.pause();
+    currentAudio = null;
+  }
+}
+
+// ── Clear timers ──────────────────────────────────────────────────────────────
+function clearTimers() {
+  if (phaseTimeout) { clearTimeout(phaseTimeout); phaseTimeout = null; }
+}
+
+// ── Show card ─────────────────────────────────────────────────────────────────
+function showCard(rp) {
+  phaseLabel.textContent = 'Listening';
+  cardName.textContent   = rp.name;
+  cardTrade.textContent  = rp.trade;
+  cardTag.className      = 'card-group-tag ' + TAG_CLASSES[rp.group];
+  cardTag.textContent    = TAG_LABELS[rp.group];
+  cardFacts.innerHTML = `
+    <div class="fact-row"><span class="fact-key">Radionuclide</span><span class="fact-val">${rp.rn}</span></div>
+    <div class="fact-row"><span class="fact-key">Mechanism</span><span class="fact-val">${rp.mechanism}</span></div>
+    <div class="fact-row"><span class="fact-key">Use</span><span class="fact-val">${rp.use}</span></div>
+  `;
+  mainCard.className = 'card phase-read';
+
+  const src = RP_AUDIO[rp.name];
+  if (src) {
+    playAudio(src, () => { if (!paused) advance(); });
+  } else {
+    // No audio yet — display for 5 seconds then advance
+    phaseTimeout = setTimeout(() => { if (!paused) advance(); }, 5000);
+  }
+}
+
+// ── Advance ───────────────────────────────────────────────────────────────────
+function advance() {
+  clearTimers();
+  stopAudio();
+  idx++;
+  if (idx >= deck.length) { showFinish(); return; }
+  updateProgress();
+  updateList();
+  showCard(deck[idx]);
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+function startDrill() {
+  deck = buildDeck();
+  if (!deck.length) { alert('No agents in that group.'); return; }
+  idx = 0;
+  paused = false;
+  pauseBtn.textContent = 'Pause';
+  startScreen.classList.add('hidden');
+  finishScreen.classList.add('hidden');
+  drillScreen.classList.remove('hidden');
+  renderList();
+  updateProgress();
+  showCard(deck[0]);
+}
+
+// ── Finish ────────────────────────────────────────────────────────────────────
+function showFinish() {
+  clearTimers();
+  stopAudio();
+  drillScreen.classList.add('hidden');
+  finishScreen.classList.remove('hidden');
+  progressFill.style.width = '100%';
+  finishMsg.textContent = `You completed all ${deck.length} agent${deck.length !== 1 ? 's' : ''}. Run again or take the quiz.`;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+startBtn.addEventListener('click', startDrill);
+restartBtn.addEventListener('click', () => {
+  finishScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+});
+skipBtn.addEventListener('click', () => {
+  clearTimers(); stopAudio(); paused = false;
+  pauseBtn.textContent = 'Pause';
+  advance();
+});
+pauseBtn.addEventListener('click', () => {
+  if (!paused) {
+    paused = true;
+    pauseBtn.textContent = 'Resume';
+    clearTimers(); stopAudio();
+    phaseLabel.textContent = '— Paused —';
+  } else {
+    paused = false;
+    pauseBtn.textContent = 'Pause';
+    showCard(deck[idx]);
+  }
+});
+stopBtn.addEventListener('click', () => {
+  clearTimers(); stopAudio(); paused = false;
+  drillScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (currentAudio) currentAudio.pause(); }
+  else { if (currentAudio) currentAudio.play().catch(() => {}); }
+});
+
+// ── Quiz ──────────────────────────────────────────────────────────────────────
+const QUIZ_TOTAL = 10;
+const QUIZ_FIELDS = [
+  { key: 'rn',        label: 'Radionuclide', q: n => `What radionuclide is used in ${n}?` },
+  { key: 'trade',     label: 'Trade Name',   q: n => `What is the trade name of ${n}?` },
+  { key: 'mechanism', label: 'Mechanism',    q: n => `What is the mechanism of uptake for ${n}?` },
+  { key: 'use',       label: 'Clinical Use', q: n => `What is ${n} used for?` },
+];
+
+const quizCard      = document.getElementById('quizCard');
+const quizCategory  = document.getElementById('quizCategory');
+const quizQuestion  = document.getElementById('quizQuestion');
+const quizChoices   = document.getElementById('quizChoices');
+const quizFeedback  = document.getElementById('quizFeedback');
+const quizScore     = document.getElementById('quizScore');
+const quizProgress  = document.getElementById('quizProgress');
+const quizResult    = document.getElementById('quizResult');
+const quizFinalScore= document.getElementById('quizFinalScore');
+const quizResultMsg = document.getElementById('quizResultMsg');
+const quizNextBtn   = document.getElementById('quizNextBtn');
+const quizStopBtn   = document.getElementById('quizStopBtn');
+const quizAgainBtn  = document.getElementById('quizAgainBtn');
+const quizExitBtn   = document.getElementById('quizExitBtn');
+
+let quizQuestions = [];
+let quizIdx = 0;
+let quizCorrect = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz() {
+  const g = groupSelect.value;
+  const pool = g === 'all' ? RP_DATA : RP_DATA.filter(r => r.group === g);
+  const source = pool.length >= QUIZ_TOTAL ? pool : RP_DATA;
+  const picked = shuffle(source).slice(0, QUIZ_TOTAL);
+
+  quizQuestions = picked.map(rp => {
+    const field = QUIZ_FIELDS[Math.floor(Math.random() * QUIZ_FIELDS.length)];
+    const correct = rp[field.key];
+    const others = shuffle(RP_DATA.filter(r => r[field.key] !== correct)).slice(0, 3).map(r => r[field.key]);
+    const choices = shuffle([correct, ...others]);
+    return { rp, field, correct, choices };
+  });
+}
+
+function showQuizScreen() {
+  clearTimers(); stopAudio();
+  startScreen.classList.add('hidden');
+  drillScreen.classList.add('hidden');
+  finishScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  quizCard.classList.remove('hidden');
+  quizResult.classList.add('hidden');
+  quizNextBtn.classList.add('hidden');
+  buildQuiz();
+  quizIdx = 0;
+  quizCorrect = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const q = quizQuestions[quizIdx];
+  quizCategory.textContent = q.field.label;
+  quizQuestion.textContent = q.field.q(q.rp.name);
+  quizFeedback.textContent = '';
+  quizFeedback.className   = 'quiz-feedback';
+  quizScore.textContent    = `Score: ${quizCorrect} / ${quizIdx}`;
+  quizProgress.textContent = `Q ${quizIdx + 1} of ${QUIZ_TOTAL}`;
+  quizNextBtn.classList.add('hidden');
+  quizChoices.innerHTML = '';
+  q.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-choice';
+    btn.textContent = choice;
+    btn.addEventListener('click', () => handleQuizAnswer(choice, q.correct));
+    quizChoices.appendChild(btn);
+  });
+}
+
+function handleQuizAnswer(chosen, correct) {
+  const isCorrect = chosen === correct;
+  if (isCorrect) quizCorrect++;
+  Array.from(quizChoices.children).forEach(btn => {
+    if (btn.textContent === correct) btn.classList.add(isCorrect ? 'correct' : 'reveal');
+    else if (btn.textContent === chosen && !isCorrect) btn.classList.add('wrong');
+    else btn.classList.add('locked');
+  });
+  quizFeedback.textContent = isCorrect ? '✓ Correct!' : `✗ Correct: ${correct}`;
+  quizFeedback.className   = 'quiz-feedback ' + (isCorrect ? 'ok' : 'bad');
+  quizScore.textContent    = `Score: ${quizCorrect} / ${quizIdx + 1}`;
+  quizIdx++;
+  quizNextBtn.classList.remove('hidden');
+  quizNextBtn.textContent = quizIdx >= QUIZ_TOTAL ? 'See Results' : 'Next →';
+}
+
+function showQuizResult() {
+  quizCard.classList.add('hidden');
+  quizNextBtn.classList.add('hidden');
+  quizResult.classList.remove('hidden');
+  quizFinalScore.textContent = `${quizCorrect} / ${QUIZ_TOTAL}`;
+  const pct = Math.round((quizCorrect / QUIZ_TOTAL) * 100);
+  quizResultMsg.textContent = pct === 100 ? 'Perfect! 🎉'
+    : pct >= 80 ? 'Great work — almost there!'
+    : pct >= 60 ? 'Getting there — keep drilling.'
+    : 'More drill time needed. Run the audio drill again!';
+}
+
+function exitQuiz() {
+  quizScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+}
+
+document.getElementById('quizFromStartBtn').addEventListener('click', showQuizScreen);
+document.getElementById('quizFromFinishBtn').addEventListener('click', showQuizScreen);
+quizNextBtn.addEventListener('click', () => {
+  if (quizIdx >= QUIZ_TOTAL) showQuizResult();
+  else renderQuizQuestion();
+});
+quizAgainBtn.addEventListener('click', showQuizScreen);
+quizExitBtn.addEventListener('click', exitQuiz);
+quizStopBtn.addEventListener('click', exitQuiz);
+</script>
+</body>
+</html>
