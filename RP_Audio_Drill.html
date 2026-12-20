@@ -76,6 +76,8 @@
   .btn-primary   { background: #7c5cd8; color: #fff; }
   .btn-secondary { background: #334155; color: #f1f5f9; }
   .btn-danger    { background: #7f1d1d; color: #fca5a5; }
+  .btn-loop      { background: #334155; color: #f1f5f9; }
+  .btn-loop.active { background: #b45309; color: #fef3c7; box-shadow: 0 0 0 2px #f59e0b; }
 
   /* ── Running order list ── */
   .rn-list-wrap { width: 100%; max-width: 480px; }
@@ -200,6 +202,7 @@
     <button class="btn btn-secondary" id="skipBtn">Skip →</button>
     <button class="btn btn-secondary" id="pauseBtn">Pause</button>
     <button class="btn btn-secondary" id="stopBtn">↺ Restart</button>
+    <button class="btn btn-loop"      id="loopBtn">⟳ Loop</button>
   </div>
   <div class="rn-list-wrap">
     <div class="rn-list-label">Running Order</div>
@@ -337,6 +340,7 @@ RP_DATA.forEach(rp => {
 let deck = [];
 let idx = 0;
 let paused = false;
+let looping = false;
 let phaseTimeout = null;
 let currentAudio = null;
 
@@ -447,10 +451,10 @@ function showCard(rp) {
 
   const src = RP_AUDIO[rp.name];
   if (src) {
-    playAudio(src, () => { if (!paused) advance(); });
+    playAudio(src, () => { if (!paused) { if (looping) showCard(rp); else advance(); } });
   } else {
     // No audio yet — display for 5 seconds then advance
-    phaseTimeout = setTimeout(() => { if (!paused) advance(); }, 5000);
+    phaseTimeout = setTimeout(() => { if (!paused) { if (looping) showCard(rp); else advance(); } }, 5000);
   }
 }
 
@@ -500,6 +504,8 @@ restartBtn.addEventListener('click', () => {
 skipBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
   pauseBtn.textContent = 'Pause';
+  looping = false;
+  loopBtn.classList.remove('active');
   advance();
 });
 pauseBtn.addEventListener('click', () => {
@@ -509,6 +515,17 @@ pauseBtn.addEventListener('click', () => {
     clearTimers(); stopAudio();
     phaseLabel.textContent = '— Paused —';
   } else {
+    paused = false;
+    pauseBtn.textContent = 'Pause';
+    showCard(deck[idx]);
+  }
+});
+const loopBtn = document.getElementById('loopBtn');
+loopBtn.addEventListener('click', () => {
+  looping = !looping;
+  loopBtn.classList.toggle('active', looping);
+  if (looping && paused) {
+    // Resume into loop mode
     paused = false;
     pauseBtn.textContent = 'Pause';
     showCard(deck[idx]);
@@ -524,6 +541,8 @@ backBtn.addEventListener('click', () => {
 stopBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
   pauseBtn.textContent = 'Pause';
+  looping = false;
+  loopBtn.classList.remove('active');
   idx = 0;
   renderList();
   updateProgress();
@@ -577,16 +596,26 @@ function buildQuiz() {
   const QUIZ_TOTAL = getQuizTotal();
   const g = groupSelect.value;
   const pool = g === 'all' ? RP_DATA : RP_DATA.filter(r => r.group === g);
-  // If group too small, repeat pool to fill requested questions (stay within selected group)
-  let source = pool;
-  while (source.length < QUIZ_TOTAL) source = [...source, ...pool];
-  source = source.slice(0, QUIZ_TOTAL);
-  const picked = shuffle(source).slice(0, QUIZ_TOTAL);
+  // Shuffle pool; cycle through without repeating until we have enough unique picks
+  const shuffled = shuffle(pool);
+  const picked = [];
+  while (picked.length < QUIZ_TOTAL) {
+    for (let i = 0; i < shuffled.length && picked.length < QUIZ_TOTAL; i++) {
+      picked.push(shuffled[i]);
+    }
+  }
 
   quizQuestions = picked.map(rp => {
     const field = QUIZ_FIELDS[Math.floor(Math.random() * QUIZ_FIELDS.length)];
     const correct = rp[field.key];
-    const others = shuffle(RP_DATA.filter(r => r[field.key] !== correct)).slice(0, 3).map(r => r[field.key]);
+    // Distinct distractors — unique values only, excluding correct
+    const distPool = shuffle(RP_DATA.filter(r => r[field.key] !== correct));
+    const seen = new Set();
+    const others = [];
+    for (const r of distPool) {
+      if (!seen.has(r[field.key])) { seen.add(r[field.key]); others.push(r[field.key]); }
+      if (others.length === 3) break;
+    }
     const choices = shuffle([correct, ...others]);
     return { rp, field, correct, choices };
   });
