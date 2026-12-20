@@ -50,6 +50,8 @@
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 28px 24px; width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: border-color 0.3s; }
   .card.phase-read { border-color: #7c5cd8; }
   .card-name { font-size: 1.4rem; font-weight: 800; color: #f1f5f9; text-align: center; line-height: 1.3; }
+  .card-abbrev { font-size: 0.95rem; font-weight: 600; color: #94a3b8; text-align: center; margin-top: 2px; letter-spacing: 0.04em; }
+  .card-abbrev:empty { display: none; }
   /* Trade name — blue pill, matches RN group tag style but slightly larger */
   .card-trade {
     font-size: 0.88rem; font-weight: 700; font-style: normal;
@@ -173,7 +175,15 @@
     </ul>
   </div>
   <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">Begin Drill</button>
-  <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
+  <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+    <select class="group-select" id="quizSizeSelect" style="min-height:44px; font-size:1rem; padding:14px 16px;">
+      <option value="10" selected>10 Questions</option>
+      <option value="15">15 Questions</option>
+      <option value="30">30 Questions</option>
+      <option value="50">50 Questions</option>
+    </select>
+    <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
+  </div>
 </div>
 
 <!-- DRILL SCREEN -->
@@ -181,7 +191,7 @@
   <div class="phase-label" id="phaseLabel">Reading</div>
   <div class="card phase-read" id="mainCard">
     <div class="card-name" id="cardName"></div>
-    <div class="card-trade" id="cardTrade"></div>
+    <div class="card-abbrev" id="cardAbbrev"></div>
     <span class="card-group-tag" id="cardTag"></span>
     <div class="card-facts" id="cardFacts"></div>
   </div>
@@ -203,7 +213,15 @@
   <h2>Drill Complete ✓</h2>
   <p id="finishMsg"></p>
   <button class="btn btn-primary"    id="restartBtn"      style="font-size:1rem; padding:14px 36px;">Run Again</button>
-  <button class="btn btn-secondary"  id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+  <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+    <select class="group-select" id="quizSizeSelectFinish" style="min-height:44px; font-size:1rem; padding:14px 16px;">
+      <option value="10" selected>10 Questions</option>
+      <option value="15">15 Questions</option>
+      <option value="30">30 Questions</option>
+      <option value="50">50 Questions</option>
+    </select>
+    <button class="btn btn-secondary" id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+  </div>
 </div>
 
 <!-- QUIZ SCREEN -->
@@ -234,32 +252,32 @@
 const RP_DATA = [
   // ── Tc-99m Agents ──
   { name: 'Tc-99m Pertechnetate', trade: 'Sodium Pertechnetate', rn: 'Tc-99m', mechanism: 'Ionic mimicry of iodide; trapped not organified', use: 'Thyroid, salivary glands, ectopic gastric mucosa, dacryocystography, cystography', group: 'tc' },
-  { name: 'Tc-99m MDP',           trade: 'Medronate',            rn: 'Tc-99m', mechanism: 'Chemisorption onto hydroxyapatite crystal surface', use: 'Bone imaging', group: 'tc' },
-  { name: 'Tc-99m HDP',           trade: 'Osteoscan HDP',        rn: 'Tc-99m', mechanism: 'Chemisorption onto hydroxyapatite crystal surface', use: 'Bone imaging', group: 'tc' },
-  { name: 'Tc-99m MAA',           trade: 'Pulmolite / Macrotec', rn: 'Tc-99m', mechanism: 'Capillary blockade in pulmonary arterioles', use: 'Pulmonary perfusion imaging', group: 'tc' },
-  { name: 'Tc-99m DTPA',          trade: 'Techneplex',           rn: 'Tc-99m', mechanism: 'Glomerular filtration; non-reabsorbed', use: 'Renal function and GFR; radioaerosol ventilation imaging', group: 'tc' },
-  { name: 'Tc-99m MAG3',          trade: 'Technescan MAG3',      rn: 'Tc-99m', mechanism: 'Tubular secretion (proximal tubule)', use: 'Renal imaging; preferred in poor renal function', group: 'tc' },
-  { name: 'Tc-99m DMSA',          trade: 'Succimer',             rn: 'Tc-99m', mechanism: 'Tubular binding — cortical fixation', use: 'Renal cortex imaging; scarring and function', group: 'tc' },
+  { slug: 'tc_99m_mdp',  name: 'Tc-99m Medronate',     abbrev: 'MDP',  trade: 'Medronate',            rn: 'Tc-99m', mechanism: 'Chemisorption onto hydroxyapatite crystal surface', use: 'Bone imaging', group: 'tc' },
+  { slug: 'tc_99m_hdp',  name: 'Tc-99m Oxidronate',    abbrev: 'HDP',  trade: 'Osteoscan HDP',        rn: 'Tc-99m', mechanism: 'Chemisorption onto hydroxyapatite crystal surface', use: 'Bone imaging', group: 'tc' },
+  { slug: 'tc_99m_maa',  name: 'Tc-99m Macroaggregated Albumin', abbrev: 'MAA', trade: 'Pulmolite / Macrotec', rn: 'Tc-99m', mechanism: 'Capillary blockade in pulmonary arterioles', use: 'Pulmonary perfusion imaging', group: 'tc' },
+  { slug: 'tc_99m_dtpa', name: 'Tc-99m Pentetate',     abbrev: 'DTPA', trade: 'Techneplex',           rn: 'Tc-99m', mechanism: 'Glomerular filtration; non-reabsorbed', use: 'Renal function and GFR; radioaerosol ventilation imaging', group: 'tc' },
+  { slug: 'tc_99m_mag3', name: 'Tc-99m Mertiatide',    abbrev: 'MAG3', trade: 'Technescan MAG3',      rn: 'Tc-99m', mechanism: 'Tubular secretion (proximal tubule)', use: 'Renal imaging; preferred in poor renal function', group: 'tc' },
+  { slug: 'tc_99m_dmsa', name: 'Tc-99m Succimer',      abbrev: 'DMSA', trade: 'Succimer',             rn: 'Tc-99m', mechanism: 'Tubular binding — cortical fixation', use: 'Renal cortex imaging; scarring and function', group: 'tc' },
   { name: 'Tc-99m Gluceptate',    trade: 'Glucoscan',            rn: 'Tc-99m', mechanism: 'Glomerular filtration and tubular binding', use: 'Renal imaging; also brain imaging', group: 'tc' },
   { name: 'Tc-99m Sestamibi',     trade: 'Cardiolite / Miraluma', rn: 'Tc-99m', mechanism: 'Passive diffusion; retained by mitochondria via membrane potential', use: 'Myocardial perfusion; breast tumor imaging', group: 'tc' },
   { name: 'Tc-99m Tetrofosmin',   trade: 'Myoview',              rn: 'Tc-99m', mechanism: 'Passive diffusion; retained by mitochondria', use: 'Myocardial perfusion imaging', group: 'tc' },
   { name: 'Tc-99m Teboroxime',    trade: 'Cardiotec',            rn: 'Tc-99m', mechanism: 'Passive diffusion; rapid washout', use: 'Myocardial perfusion imaging', group: 'tc' },
-  { name: 'Tc-99m Pyrophosphate', trade: 'PYP',                  rn: 'Tc-99m', mechanism: 'Binds calcium deposits in necrotic myocardium', use: 'Avid infarct imaging; cardiac amyloidosis', group: 'tc' },
-  { name: 'Tc-99m RBCs',          trade: 'Ultratag',             rn: 'Tc-99m', mechanism: 'In vitro labeling of red blood cells', use: 'GI bleed detection; cardiac blood pool imaging', group: 'tc' },
-  { name: 'Tc-99m Sulfur Colloid', trade: 'SC',                  rn: 'Tc-99m', mechanism: 'Phagocytosis by Kupffer cells / RES', use: 'Liver/spleen RES imaging; gastric emptying; GI bleed', group: 'tc' },
+  { slug: 'tc_99m_pyrophosphate',  name: 'Tc-99m Pyrophosphate', abbrev: 'PYP',   trade: 'PYP',                  rn: 'Tc-99m', mechanism: 'Binds calcium deposits in necrotic myocardium', use: 'Avid infarct imaging; cardiac amyloidosis', group: 'tc' },
+  { slug: 'tc_99m_rbcs',           name: 'Tc-99m Red Blood Cells', abbrev: 'RBCs', trade: 'Ultratag',            rn: 'Tc-99m', mechanism: 'In vitro labeling of red blood cells', use: 'GI bleed detection; cardiac blood pool imaging', group: 'tc' },
+  { slug: 'tc_99m_sulfur_colloid', name: 'Tc-99m Sulfur Colloid', abbrev: 'SC',   trade: 'Sulfur Colloid',       rn: 'Tc-99m', mechanism: 'Phagocytosis by Kupffer cells / RES', use: 'Liver/spleen RES imaging; gastric emptying; GI bleed', group: 'tc' },
   { name: 'Tc-99m Mebrofenin',    trade: 'Choletec',             rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary (HIDA) imaging; best in high bilirubin', group: 'tc' },
-  { name: 'Tc-99m Disofenin',     trade: 'Hepatolite (DISIDA)',  rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary imaging', group: 'tc' },
+  { slug: 'tc_99m_disofenin',     name: 'Tc-99m Disofenin',     abbrev: 'DISIDA', trade: 'Hepatolite',          rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary imaging', group: 'tc' },
   { name: 'Tc-99m Lidofenin',     trade: 'Technescan HIDA',      rn: 'Tc-99m', mechanism: 'Hepatocyte extraction; biliary excretion', use: 'Hepatobiliary imaging', group: 'tc' },
-  { name: 'Tc-99m HMPAO',         trade: 'Ceretec',              rn: 'Tc-99m', mechanism: 'Lipophilic; crosses BBB, converts to hydrophilic form and is trapped', use: 'Cerebral perfusion imaging; WBC labeling', group: 'tc' },
-  { name: 'Tc-99m ECD',           trade: 'Neurolite',            rn: 'Tc-99m', mechanism: 'Lipophilic; crosses BBB, enzymatically cleaved and trapped', use: 'Cerebral perfusion imaging', group: 'tc' },
-  { name: 'Tc-99m HSA',           trade: 'Human Serum Albumin',  rn: 'Tc-99m', mechanism: 'Remains in vascular space', use: 'Cardiac chamber imaging; blood pool studies', group: 'tc' },
+  { slug: 'tc_99m_hmpao',         name: 'Tc-99m Exametazime',   abbrev: 'HMPAO', trade: 'Ceretec',              rn: 'Tc-99m', mechanism: 'Lipophilic; crosses BBB, converts to hydrophilic form and is trapped', use: 'Cerebral perfusion imaging; WBC labeling', group: 'tc' },
+  { slug: 'tc_99m_ecd',           name: 'Tc-99m Bicisate',      abbrev: 'ECD',  trade: 'Neurolite',            rn: 'Tc-99m', mechanism: 'Lipophilic; crosses BBB, enzymatically cleaved and trapped', use: 'Cerebral perfusion imaging', group: 'tc' },
+  { slug: 'tc_99m_hsa',           name: 'Tc-99m Human Serum Albumin', abbrev: 'HSA', trade: 'Human Serum Albumin', rn: 'Tc-99m', mechanism: 'Remains in vascular space', use: 'Cardiac chamber imaging; blood pool studies', group: 'tc' },
   { name: 'Tc-99m Tilmanocept',   trade: 'Lymphoseek',           rn: 'Tc-99m', mechanism: 'Binds mannose receptors on macrophages in lymph nodes', use: 'Lymphatic mapping / sentinel node imaging', group: 'tc' },
   { name: 'Tc-99m Arcitumomab',   trade: 'CEA-Scan',             rn: 'Tc-99m', mechanism: 'Anti-CEA monoclonal antibody fragment', use: 'Colorectal cancer imaging', group: 'tc' },
   { name: 'Tc-99m Depreotide',    trade: 'Neotect',              rn: 'Tc-99m', mechanism: 'Somatostatin receptor binding', use: 'Somatostatin receptor-bearing pulmonary masses', group: 'tc' },
   { name: 'Tc-99m Apcitide',      trade: 'AcuTect',              rn: 'Tc-99m', mechanism: 'Binds GP IIb/IIIa receptors on activated platelets', use: 'DVT peptide imaging', group: 'tc' },
 
   // ── PET Agents ──
-  { name: 'F-18 FDG',             trade: 'Fluorodeoxyglucose',   rn: 'F-18',   mechanism: 'Glucose analog; phosphorylated and trapped in metabolically active cells', use: 'Oncology PET; most common PET agent', group: 'pet' },
+  { slug: 'f_18_fdg', name: 'F-18 Fluorodeoxyglucose', abbrev: 'FDG', trade: 'Fluorodeoxyglucose', rn: 'F-18', mechanism: 'Glucose analog; phosphorylated and trapped in metabolically active cells', use: 'Oncology PET; most common PET agent', group: 'pet' },
   { name: 'F-18 Sodium Fluoride', trade: 'NaF',                  rn: 'F-18',   mechanism: 'Chemisorption onto hydroxyapatite; faster than MDP', use: 'Bone PET; malignant skeletal disease', group: 'pet' },
   { name: 'F-18 Fluciclovine',    trade: 'Axumin',               rn: 'F-18',   mechanism: 'Amino acid analog; uptake by amino acid transporters', use: 'Prostate cancer recurrence detection (elevated PSA)', group: 'pet' },
   { name: 'F-18 Florbetapir',     trade: 'Amyvid',               rn: 'F-18',   mechanism: 'Binds amyloid beta plaques in brain', use: 'Amyloid PET; Alzheimer detection', group: 'pet' },
@@ -273,22 +291,22 @@ const RP_DATA = [
   { name: 'I-123 Ioflupane',      trade: 'DaTscan',              rn: 'I-123',  mechanism: 'Binds dopamine transporter (DAT) in striatum', use: 'Parkinson disease diagnosis', group: 'iodine' },
   { name: 'I-125 Iothalamate',    trade: 'Glofil',               rn: 'I-125',  mechanism: 'Glomerular filtration; not secreted or reabsorbed', use: 'GFR measurement', group: 'iodine' },
   { name: 'I-131 Sodium Iodide',  trade: 'NaI-131',              rn: 'I-131',  mechanism: 'Iodide trapping and organification by thyroid', use: 'Thyroid uptake, imaging, and therapy', group: 'iodine' },
-  { name: 'I-131 MIBG',           trade: 'I-131 MIBG / Azedra',  rn: 'I-131',  mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Imaging of pheochromocytomas and neuroblastomas; therapy of adrenal gland tumors', group: 'iodine' },
+  { slug: 'i_131_mibg', name: 'I-131 Metaiodobenzylguanidine', abbrev: 'MIBG / Iobenguane', trade: 'I-131 MIBG / Azedra', rn: 'I-131', mechanism: 'Norepinephrine analog; uptake by adrenergic tissue', use: 'Imaging of pheochromocytomas and neuroblastomas; therapy of adrenal gland tumors', group: 'iodine' },
   { name: 'I-131 NP-59',          trade: 'Iodomethylnorcholesterol', rn: 'I-131', mechanism: 'Cholesterol analog; taken up by adrenal cortex', use: 'Adrenal cortex imaging', group: 'iodine' },
 
   // ── Therapy Agents ──
   { name: 'Lu-177 Dotatate',      trade: 'Lutathera',            rn: 'Lu-177', mechanism: 'Somatostatin receptor binding; beta emitter delivers local radiation', use: 'Gastroenteropancreatic neuroendocrine tumor therapy (PRRT)', group: 'therapy' },
   { name: 'Ra-223 Dichloride',    trade: 'Xofigo',               rn: 'Ra-223', mechanism: 'Calcium mimetic; alpha emitter deposits in bone metastases', use: 'Prostate cancer bone metastases therapy', group: 'therapy' },
   { name: 'Y-90 Microspheres',    trade: 'TheraSphere / SIR-Spheres', rn: 'Y-90', mechanism: 'Microspheres lodge in hepatic arterioles; beta emitter', use: 'Liver cancer radioembolization', group: 'therapy' },
-  { name: 'Sm-153 EDTMP',         trade: 'Quadramet',            rn: 'Sm-153', mechanism: 'Phosphonate complex; chemisorption onto bone', use: 'Palliative treatment of bone pain from skeletal metastases', group: 'therapy' },
+  { slug: 'sm_153_edtmp', name: 'Sm-153 Lexidronam',    abbrev: 'EDTMP', trade: 'Quadramet', rn: 'Sm-153', mechanism: 'Phosphonate complex; chemisorption onto bone', use: 'Palliative treatment of bone pain from skeletal metastases', group: 'therapy' },
   { name: 'Sr-89 Chloride',       trade: 'Metastron',            rn: 'Sr-89',  mechanism: 'Calcium mimetic; incorporated into bone at sites of osteoblastic activity', use: 'Palliative treatment of bone pain from skeletal metastases', group: 'therapy' },
   { name: 'P-32 Chromic Phosphate', trade: 'Phosphocol P32',     rn: 'P-32',   mechanism: 'Colloidal suspension; remains at site of injection', use: 'Intracavitary malignancy therapy', group: 'therapy' },
 
   // ── Other Agents ──
   { name: 'Ga-67 Citrate',        trade: 'Neoscan',              rn: 'Ga-67',  mechanism: 'Iron analog; binds lactoferrin and transferrin at inflammatory/tumor sites', use: 'Soft tissue tumor and infection/inflammation imaging', group: 'other' },
   { name: 'In-111 Chloride',      trade: 'Indiclor',             rn: 'In-111', mechanism: 'Used to radiolabel monoclonal antibodies and peptides', use: 'Labeling agent for OncoScint and Octreoscan', group: 'other' },
-  { name: 'In-111 DTPA',          trade: 'Pentetate',            rn: 'In-111', mechanism: 'Flows with CSF; not absorbed or excreted', use: 'CSF flow and shunt patency imaging', group: 'other' },
-  { name: 'In-111 Oxine',         trade: 'Oxyquinoline',         rn: 'In-111', mechanism: 'Lipophilic chelate labels leukocytes and platelets ex vivo', use: 'WBC labeling for infection/inflammation imaging', group: 'other' },
+  { slug: 'in_111_dtpa',  name: 'In-111 Pentetate',    abbrev: 'DTPA',  trade: 'Pentetate',   rn: 'In-111', mechanism: 'Flows with CSF; not absorbed or excreted', use: 'CSF flow and shunt patency imaging', group: 'other' },
+  { slug: 'in_111_oxine', name: 'In-111 Oxyquinoline', abbrev: 'Oxine', trade: 'Oxyquinoline', rn: 'In-111', mechanism: 'Lipophilic chelate labels leukocytes and platelets ex vivo', use: 'WBC labeling for infection/inflammation imaging', group: 'other' },
   { name: 'In-111 Pentetreotide', trade: 'Octreoscan',           rn: 'In-111', mechanism: 'Somatostatin receptor binding', use: 'Neuroendocrine tumor imaging (largely replaced by Ga-68 Dotatate)', group: 'other' },
   { name: 'In-111 Imciromab',     trade: 'Myoscint',             rn: 'In-111', mechanism: 'Monoclonal antibody fragment targeting myosin in necrotic myocardial cells', use: 'Diagnosis of myocardial necrosis', group: 'other' },
   { name: 'In-111 Capromab',      trade: 'ProstaScint',          rn: 'In-111', mechanism: 'Anti-PSMA monoclonal antibody', use: 'Prostate cancer imaging', group: 'other' },
@@ -310,7 +328,10 @@ function rpSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 const RP_AUDIO = {};
-RP_DATA.forEach(rp => { RP_AUDIO[rp.name] = `RPWAV/${rpSlug(rp.name)}.mp3`; });
+RP_DATA.forEach(rp => {
+  const slug = rp.slug || rpSlug(rp.name);
+  RP_AUDIO[rp.name] = `RPWAV/${slug}.mp3`;
+});
 
 // ── State ─────────────────────────────────────────────────────────────────────
 let deck = [];
@@ -334,7 +355,7 @@ const progressFill  = document.getElementById('progressFill');
 const phaseLabel    = document.getElementById('phaseLabel');
 const mainCard      = document.getElementById('mainCard');
 const cardName      = document.getElementById('cardName');
-const cardTrade     = document.getElementById('cardTrade');
+const cardAbbrev    = document.getElementById('cardAbbrev');
 const cardTag       = document.getElementById('cardTag');
 const cardFacts     = document.getElementById('cardFacts');
 const counter       = document.getElementById('counter');
@@ -415,11 +436,11 @@ function clearTimers() {
 function showCard(rp) {
   phaseLabel.textContent = 'Listening';
   cardName.textContent   = rp.name;
-  cardTrade.textContent  = rp.trade;
+  cardAbbrev.textContent = rp.abbrev || '';
   cardTag.className      = 'card-group-tag ' + TAG_CLASSES[rp.group];
   cardTag.textContent    = TAG_LABELS[rp.group];
   cardFacts.innerHTML = `
-    <div class="fact-row"><span class="fact-key">Mechanism</span><span class="fact-val">${rp.mechanism}</span></div>
+    <div class="fact-row"><span class="fact-key">Trade Name</span><span class="fact-val">${rp.trade}</span></div>
     <div class="fact-row"><span class="fact-key">Use</span><span class="fact-val">${rp.use}</span></div>
   `;
   mainCard.className = 'card phase-read';
@@ -515,13 +536,14 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ── Quiz ──────────────────────────────────────────────────────────────────────
-const QUIZ_TOTAL = 10;
 const QUIZ_FIELDS = [
-  { key: 'rn',        label: 'Radionuclide', q: n => `What radionuclide is used in ${n}?` },
-  { key: 'trade',     label: 'Trade Name',   q: n => `What is the trade name of ${n}?` },
-  { key: 'mechanism', label: 'Mechanism',    q: n => `What is the mechanism of uptake for ${n}?` },
-  { key: 'use',       label: 'Clinical Use', q: n => `What is ${n} used for?` },
+  { key: 'trade', label: 'Trade Name',   q: n => `What is the trade name of ${n}?` },
+  { key: 'use',   label: 'Clinical Use', q: n => `What is ${n} used for?` },
 ];
+function getQuizTotal() {
+  const sel = document.getElementById('quizSizeSelect');
+  return parseInt(sel ? sel.value : 10, 10);
+}
 
 const quizCard      = document.getElementById('quizCard');
 const quizCategory  = document.getElementById('quizCategory');
@@ -552,11 +574,13 @@ function shuffle(arr) {
 }
 
 function buildQuiz() {
+  const QUIZ_TOTAL = getQuizTotal();
   const g = groupSelect.value;
   const pool = g === 'all' ? RP_DATA : RP_DATA.filter(r => r.group === g);
-  // If group too small, repeat pool to fill 10 questions (stay within selected group)
-  const source = pool.length >= QUIZ_TOTAL ? pool
-    : [...pool, ...pool, ...pool].slice(0, QUIZ_TOTAL);
+  // If group too small, repeat pool to fill requested questions (stay within selected group)
+  let source = pool;
+  while (source.length < QUIZ_TOTAL) source = [...source, ...pool];
+  source = source.slice(0, QUIZ_TOTAL);
   const picked = shuffle(source).slice(0, QUIZ_TOTAL);
 
   quizQuestions = picked.map(rp => {
@@ -590,7 +614,7 @@ function renderQuizQuestion() {
   quizFeedback.textContent = '';
   quizFeedback.className   = 'quiz-feedback';
   quizScore.textContent    = `Score: ${quizCorrect} / ${quizIdx}`;
-  quizProgress.textContent = `Q ${quizIdx + 1} of ${QUIZ_TOTAL}`;
+  quizProgress.textContent = `Q ${quizIdx + 1} of ${quizQuestions.length}`;
   quizNextBtn.classList.add('hidden');
   quizChoices.innerHTML = '';
   q.choices.forEach(choice => {
@@ -615,15 +639,15 @@ function handleQuizAnswer(chosen, correct) {
   quizScore.textContent    = `Score: ${quizCorrect} / ${quizIdx + 1}`;
   quizIdx++;
   quizNextBtn.classList.remove('hidden');
-  quizNextBtn.textContent = quizIdx >= QUIZ_TOTAL ? 'See Results' : 'Next →';
+  quizNextBtn.textContent = quizIdx >= quizQuestions.length ? 'See Results' : 'Next →';
 }
 
 function showQuizResult() {
   quizCard.classList.add('hidden');
   quizNextBtn.classList.add('hidden');
   quizResult.classList.remove('hidden');
-  quizFinalScore.textContent = `${quizCorrect} / ${QUIZ_TOTAL}`;
-  const pct = Math.round((quizCorrect / QUIZ_TOTAL) * 100);
+  quizFinalScore.textContent = `${quizCorrect} / ${quizQuestions.length}`;
+  const pct = Math.round((quizCorrect / quizQuestions.length) * 100);
   quizResultMsg.textContent = pct === 100 ? 'Perfect! 🎉'
     : pct >= 80 ? 'Great work — almost there!'
     : pct >= 60 ? 'Getting there — keep drilling.'
@@ -636,10 +660,24 @@ function exitQuiz() {
   progressFill.style.width = '0%';
 }
 
-document.getElementById('quizFromStartBtn').addEventListener('click', showQuizScreen);
-document.getElementById('quizFromFinishBtn').addEventListener('click', showQuizScreen);
+document.getElementById('quizFromStartBtn').addEventListener('click', () => {
+  // sync finish selector to match start selector
+  document.getElementById('quizSizeSelectFinish').value = document.getElementById('quizSizeSelect').value;
+  showQuizScreen();
+});
+document.getElementById('quizFromFinishBtn').addEventListener('click', () => {
+  document.getElementById('quizSizeSelect').value = document.getElementById('quizSizeSelectFinish').value;
+  showQuizScreen();
+});
+// Keep both selectors in sync
+document.getElementById('quizSizeSelect').addEventListener('change', e => {
+  document.getElementById('quizSizeSelectFinish').value = e.target.value;
+});
+document.getElementById('quizSizeSelectFinish').addEventListener('change', e => {
+  document.getElementById('quizSizeSelect').value = e.target.value;
+});
 quizNextBtn.addEventListener('click', () => {
-  if (quizIdx >= QUIZ_TOTAL) showQuizResult();
+  if (quizIdx >= quizQuestions.length) showQuizResult();
   else renderQuizQuestion();
 });
 quizAgainBtn.addEventListener('click', showQuizScreen);

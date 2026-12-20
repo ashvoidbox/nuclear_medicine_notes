@@ -278,7 +278,15 @@
     </ul>
   </div>
   <button class="btn btn-primary" id="startBtn" style="font-size:1rem; padding:14px 36px;">Begin Drill</button>
-  <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
+  <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+    <select class="group-select" id="quizSizeSelect" style="min-height:44px; font-size:1rem; padding:14px 16px;">
+      <option value="10" selected>10 Questions</option>
+      <option value="15">15 Questions</option>
+      <option value="30">30 Questions</option>
+      <option value="50">50 Questions</option>
+    </select>
+    <button class="btn btn-secondary" id="quizFromStartBtn" style="font-size:1rem; padding:14px 36px;">Quick Quiz</button>
+  </div>
 </div>
 
 <!-- DRILL SCREEN -->
@@ -312,7 +320,15 @@
   <h2>Drill Complete ✓</h2>
   <p id="finishMsg"></p>
   <button class="btn btn-primary" id="restartBtn" style="font-size:1rem; padding:14px 36px;">Run Again</button>
-  <button class="btn btn-secondary" id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+  <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+    <select class="group-select" id="quizSizeSelectFinish" style="min-height:44px; font-size:1rem; padding:14px 16px;">
+      <option value="10" selected>10 Questions</option>
+      <option value="15">15 Questions</option>
+      <option value="30">30 Questions</option>
+      <option value="50">50 Questions</option>
+    </select>
+    <button class="btn btn-secondary" id="quizFromFinishBtn" style="font-size:1rem; padding:14px 36px;">Take a Quiz</button>
+  </div>
 </div>
 
 <!-- QUIZ SCREEN -->
@@ -616,7 +632,10 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ── Quiz ──────────────────────────────────────────────────────────────────────
-const QUIZ_TOTAL = 10;
+function getQuizTotal() {
+  const sel = document.getElementById('quizSizeSelect');
+  return parseInt(sel ? sel.value : 10, 10);
+}
 const QUIZ_FIELDS = [
   { key: 'hl',    label: 'Half-Life',  q: n => `What is the half-life of ${n}?` },
   { key: 'energy',label: 'Energy',     q: n => `What is the primary photon energy of ${n}?` },
@@ -641,8 +660,10 @@ function buildQuiz() {
   const g = groupSelect.value;
   const pool = g === 'all' ? RN_DATA : RN_DATA.filter(r => r.group === g);
   // If group is too small for 10 questions, repeat the pool to fill
-  const source = pool.length >= QUIZ_TOTAL ? pool
-    : [...pool, ...pool, ...pool].slice(0, QUIZ_TOTAL);
+  const QUIZ_TOTAL = getQuizTotal();
+  let source = pool;
+  while (source.length < QUIZ_TOTAL) source = [...source, ...pool];
+  source = source.slice(0, QUIZ_TOTAL);
   const picked = shuffle(source).slice(0, QUIZ_TOTAL);
 
   quizQuestions = picked.map(rn => {
@@ -679,7 +700,7 @@ function renderQuizQuestion() {
   quizFeedback.textContent = '';
   quizFeedback.className = 'quiz-feedback';
   quizScore.textContent = `Score: ${quizCorrect} / ${quizIdx}`;
-  quizProgress.textContent = `Q ${quizIdx + 1} of ${QUIZ_TOTAL}`;
+  quizProgress.textContent = `Q ${quizIdx + 1} of ${quizQuestions.length}`;
   quizNextBtn.classList.add('hidden');
 
   quizChoices.innerHTML = '';
@@ -707,7 +728,7 @@ function handleQuizAnswer(chosen, correct) {
   quizScore.textContent = `Score: ${quizCorrect} / ${quizIdx + 1}`;
 
   quizIdx++;
-  if (quizIdx >= QUIZ_TOTAL) {
+  if (quizIdx >= quizQuestions.length) {
     quizNextBtn.classList.remove('hidden');
     quizNextBtn.textContent = 'See Results';
   } else {
@@ -720,8 +741,8 @@ function showQuizResult() {
   quizCard.classList.add('hidden');
   quizNextBtn.classList.add('hidden');
   quizResult.classList.remove('hidden');
-  quizFinalScore.textContent = `${quizCorrect} / ${QUIZ_TOTAL}`;
-  const pct = Math.round((quizCorrect / QUIZ_TOTAL) * 100);
+  quizFinalScore.textContent = `${quizCorrect} / ${quizQuestions.length}`;
+  const pct = Math.round((quizCorrect / quizQuestions.length) * 100);
   quizResultMsg.textContent = pct === 100 ? 'Perfect score! 🎉'
     : pct >= 80 ? 'Great work — almost there!'
     : pct >= 60 ? 'Getting there — keep drilling.'
@@ -751,10 +772,22 @@ const quizStopBtn   = document.getElementById('quizStopBtn');
 const quizAgainBtn  = document.getElementById('quizAgainBtn');
 const quizExitBtn   = document.getElementById('quizExitBtn');
 
-document.getElementById('quizFromStartBtn').addEventListener('click', showQuizScreen);
-document.getElementById('quizFromFinishBtn').addEventListener('click', showQuizScreen);
+document.getElementById('quizFromStartBtn').addEventListener('click', () => {
+  document.getElementById('quizSizeSelectFinish').value = document.getElementById('quizSizeSelect').value;
+  showQuizScreen();
+});
+document.getElementById('quizFromFinishBtn').addEventListener('click', () => {
+  document.getElementById('quizSizeSelect').value = document.getElementById('quizSizeSelectFinish').value;
+  showQuizScreen();
+});
+document.getElementById('quizSizeSelect').addEventListener('change', e => {
+  document.getElementById('quizSizeSelectFinish').value = e.target.value;
+});
+document.getElementById('quizSizeSelectFinish').addEventListener('change', e => {
+  document.getElementById('quizSizeSelect').value = e.target.value;
+});
 quizNextBtn.addEventListener('click', () => {
-  if (quizIdx >= QUIZ_TOTAL) showQuizResult();
+  if (quizIdx >= quizQuestions.length) showQuizResult();
   else renderQuizQuestion();
 });
 quizAgainBtn.addEventListener('click', showQuizScreen);
