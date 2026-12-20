@@ -141,7 +141,7 @@
 
   <div class="cards">
 
-    <a class="card" href="RP_Audio_Drill.html" onclick="return navigate(event,'RP_Audio_Drill.html')">
+    <a class="card" href="RP_Audio_Drill.html">
       <div class="card-icon-row">
         <div class="card-icon">💊</div>
         <div class="card-icon-speaker">🔊</div>
@@ -155,7 +155,7 @@
       <div class="card-arrow">Start drill →</div>
     </a>
 
-    <a class="card" href="RN_Audio_Drill.html" onclick="return navigate(event,'RN_Audio_Drill.html')">
+    <a class="card" href="RN_Audio_Drill.html">
       <div class="card-icon-row">
         <div class="card-icon">⚛️</div>
         <div class="card-icon-speaker">🔊</div>
@@ -175,31 +175,6 @@
 
 <footer>Nuclear Medicine Notes · hosted on GitHub Pages</footer>
 
-<script>
-  // ── Device detection ────────────────────────────────────────────────────────
-  // Returns true if the visitor is on an iPhone (not iPad, not desktop).
-  // Modern iPads report 'MacIntel' with maxTouchPoints > 1, so we exclude that.
-  function isIPhone() {
-    const ua = navigator.userAgent;
-    if (/iPad/.test(ua)) return false;
-    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return false;
-    return /iPhone/.test(ua);
-  }
-
-  // Called by each card link. If a _phone variant exists for iPhone users,
-  // redirect there; otherwise fall through to the standard href.
-  // When the _phone files don't exist yet this is a no-op — the normal link fires.
-  function navigate(event, base) {
-    if (!isIPhone()) return true; // let the href work normally
-    const phone = base.replace('.html', '_phone.html');
-    // Check (via a sync HEAD-like trick) is not reliable on static hosts,
-    // so we just navigate and let the server 404 or the file exist.
-    // Once _phone files are built they will be picked up automatically.
-    event.preventDefault();
-    location.href = phone;
-    return false;
-  }
-</script>
 
 </body>
 </html>
