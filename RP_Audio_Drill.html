@@ -76,6 +76,8 @@
   .btn-primary   { background: #7c5cd8; color: #fff; }
   .btn-secondary { background: #334155; color: #f1f5f9; }
   .btn-danger    { background: #7f1d1d; color: #fca5a5; }
+  .btn-warn         { background: #334155; color: #f1f5f9; }
+  .btn-warn.active  { background: #d97706; color: #fff; }
   .btn-loop      { background: #334155; color: #f1f5f9; }
   .btn-loop.active { background: #b45309; color: #fef3c7; box-shadow: 0 0 0 2px #f59e0b; }
   .loop-arrows { display: inline-flex; gap: 1px; }
@@ -207,7 +209,7 @@
   <div class="counter" id="counter"></div>
   <div class="controls">
     <button class="btn btn-secondary" id="skipBtn">Skip →</button>
-    <button class="btn btn-secondary" id="pauseBtn">Pause</button>
+    <button class="btn btn-warn" id="pauseBtn">Pause</button>
     <button class="btn btn-secondary" id="stopBtn">↺ Restart</button>
     <button class="btn btn-loop" id="loopBtn"><span class="loop-arrows"><span class="a1">↻</span><span class="a2">↺</span></span> Loop</button>
   </div>
@@ -332,8 +334,6 @@ const TAG_CLASSES = { tc: 'tag-tc', pet: 'tag-pet', iodine: 'tag-iodine', therap
 const TAG_LABELS  = { tc: 'Tc-99m', pet: 'PET', iodine: 'Iodine', therapy: 'Therapy', other: 'Other' };
 
 // ── Audio map ─────────────────────────────────────────────────────────────────
-// Files go in RPWAV/ folder — same naming convention as RNWAV
-// Slugs are sanitized agent names
 function rpSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
@@ -423,10 +423,18 @@ function updateProgress() {
 // ── Audio ─────────────────────────────────────────────────────────────────────
 function playAudio(src, onEnd) {
   stopAudio();
-  currentAudio = new Audio(src);
-  currentAudio.onended = onEnd || null;
-  currentAudio.onerror = onEnd || null;
-  currentAudio.play().catch(() => { if (onEnd) onEnd(); });
+  const a = new Audio(src);
+  currentAudio = a;
+  // A failed clip must never call onEnd synchronously: that re-enters playAudio
+  // in a tight loop (freeze). Wait 3s instead, and ignore stale callbacks.
+  const fail = () => {
+    if (currentAudio !== a || phaseTimeout) return;
+    a.onended = null; a.onerror = null;
+    phaseTimeout = setTimeout(() => { phaseTimeout = null; if (currentAudio === a && onEnd) onEnd(); }, 3000);
+  };
+  a.onended = () => { if (currentAudio === a && onEnd) onEnd(); };
+  a.onerror = fail;
+  a.play().catch(err => { if (err && err.name === 'AbortError') return; fail(); });
 }
 
 function stopAudio() {
@@ -460,7 +468,6 @@ function showCard(rp) {
   if (src) {
     playAudio(src, () => { if (!paused) { if (looping) showCard(rp); else advance(); } });
   } else {
-    // No audio yet — display for 5 seconds then advance
     phaseTimeout = setTimeout(() => { if (!paused) { if (looping) showCard(rp); else advance(); } }, 5000);
   }
 }
@@ -483,22 +490,13 @@ function startDrill() {
   idx = 0;
   paused = false;
   pauseBtn.textContent = 'Pause';
+  pauseBtn.classList.remove('active');
   startScreen.classList.add('hidden');
   finishScreen.classList.add('hidden');
   drillScreen.classList.remove('hidden');
   renderList();
   updateProgress();
   showCard(deck[0]);
-}
-
-// ── Finish ────────────────────────────────────────────────────────────────────
-function showFinish() {
-  clearTimers();
-  stopAudio();
-  drillScreen.classList.add('hidden');
-  finishScreen.classList.remove('hidden');
-  progressFill.style.width = '100%';
-  finishMsg.textContent = `You completed all ${deck.length} agent${deck.length !== 1 ? 's' : ''}. Run again or take the quiz.`;
 }
 
 // ── Controls ──────────────────────────────────────────────────────────────────
@@ -511,6 +509,7 @@ restartBtn.addEventListener('click', () => {
 skipBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
   pauseBtn.textContent = 'Pause';
+  pauseBtn.classList.remove('active');
   looping = false;
   loopBtn.classList.remove('active');
   advance();
@@ -519,11 +518,13 @@ pauseBtn.addEventListener('click', () => {
   if (!paused) {
     paused = true;
     pauseBtn.textContent = 'Resume';
+    pauseBtn.classList.add('active');
     clearTimers(); stopAudio();
     phaseLabel.textContent = '— Paused —';
   } else {
     paused = false;
     pauseBtn.textContent = 'Pause';
+    pauseBtn.classList.remove('active');
     showCard(deck[idx]);
   }
 });
@@ -532,15 +533,16 @@ loopBtn.addEventListener('click', () => {
   looping = !looping;
   loopBtn.classList.toggle('active', looping);
   if (looping && paused) {
-    // Resume into loop mode
     paused = false;
     pauseBtn.textContent = 'Pause';
+    pauseBtn.classList.remove('active');
     showCard(deck[idx]);
   }
 });
 backBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
   pauseBtn.textContent = 'Pause';
+  pauseBtn.classList.remove('active');
   drillScreen.classList.add('hidden');
   startScreen.classList.remove('hidden');
   progressFill.style.width = '0%';
@@ -548,6 +550,7 @@ backBtn.addEventListener('click', () => {
 stopBtn.addEventListener('click', () => {
   clearTimers(); stopAudio(); paused = false;
   pauseBtn.textContent = 'Pause';
+  pauseBtn.classList.remove('active');
   looping = false;
   loopBtn.classList.remove('active');
   idx = 0;
@@ -603,7 +606,6 @@ function buildQuiz() {
   const QUIZ_TOTAL = getQuizTotal();
   const g = groupSelect.value;
   const pool = g === 'all' ? RP_DATA : RP_DATA.filter(r => r.group === g);
-  // Shuffle pool; cycle through without repeating until we have enough unique picks
   const shuffled = shuffle(pool);
   const picked = [];
   while (picked.length < QUIZ_TOTAL) {
@@ -611,11 +613,9 @@ function buildQuiz() {
       picked.push(shuffled[i]);
     }
   }
-
   quizQuestions = picked.map(rp => {
     const field = QUIZ_FIELDS[Math.floor(Math.random() * QUIZ_FIELDS.length)];
     const correct = rp[field.key];
-    // Distinct distractors — unique values only, excluding correct
     const distPool = shuffle(RP_DATA.filter(r => r[field.key] !== correct));
     const seen = new Set();
     const others = [];
@@ -697,7 +697,6 @@ function exitQuiz() {
 }
 
 document.getElementById('quizFromStartBtn').addEventListener('click', () => {
-  // sync finish selector to match start selector
   document.getElementById('quizSizeSelectFinish').value = document.getElementById('quizSizeSelect').value;
   showQuizScreen();
 });
@@ -705,7 +704,6 @@ document.getElementById('quizFromFinishBtn').addEventListener('click', () => {
   document.getElementById('quizSizeSelect').value = document.getElementById('quizSizeSelectFinish').value;
   showQuizScreen();
 });
-// Keep both selectors in sync
 document.getElementById('quizSizeSelect').addEventListener('change', e => {
   document.getElementById('quizSizeSelectFinish').value = e.target.value;
 });
